@@ -114,14 +114,14 @@ button{min-height:2rem;font:inherit}
 .sparkles{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .sparkles i{
   position:absolute;color:var(--gold-light);font-style:normal;line-height:1;
-  opacity:.7;text-shadow:0 0 16px rgba(233,210,156,1),0 0 36px rgba(201,164,92,.95);
+  opacity:.35;text-shadow:0 0 6px rgba(233,210,156,.55);
   animation:twinkle var(--tw,3s) ease-in-out infinite;will-change:transform,opacity;
 }
 @keyframes twinkle{
-  0%,100%{opacity:.15;transform:scale(.45) rotate(0deg)}
-  50%{opacity:1;transform:scale(1.9) rotate(55deg)}
+  0%,100%{opacity:.08;transform:scale(.6) rotate(0deg)}
+  50%{opacity:.5;transform:scale(1.25) rotate(40deg)}
 }
-.sparkles.on-cream i{color:#b98a3e;text-shadow:0 0 10px rgba(185,138,62,.75),0 0 20px rgba(201,164,92,.5)}
+.sparkles.on-cream i{color:#b98a3e;text-shadow:0 0 5px rgba(185,138,62,.4)}
 
 /* invisible tap targets sitting over the artwork itself */
 .tap{
@@ -297,8 +297,8 @@ button{min-height:2rem;font:inherit}
 .film-heart.h3{right:6%;top:63%;font-size:29px;animation-delay:-2.6s}
 .film-heart.h4{right:20%;top:78%;font-size:22px;color:#c9a45c;animation-delay:-.7s}
 @keyframes filmHeartFloat{
-  from{transform:translateY(20px) rotate(-13deg) scale(.85);opacity:.55}
-  to{transform:translateY(-34px) rotate(13deg) scale(1.28);opacity:1}
+  from{transform:translateY(20px) rotate(-13deg) scale(.85);opacity:.3}
+  to{transform:translateY(-34px) rotate(13deg) scale(1.15);opacity:.7}
 }
 
 /* Page 4: his exact cream page + heading as backdrop, the three polaroids
@@ -306,6 +306,21 @@ button{min-height:2rem;font:inherit}
    bounce, then sway continuously like hanging photos, hearts floating by. */
 .polaroid{
   position:absolute;z-index:3;opacity:0;will-change:transform,opacity;
+}
+/* the pin each polaroid hangs from, at its top center */
+.polaroid::before{
+  content:"";position:absolute;left:50%;top:-8px;z-index:6;
+  width:19px;height:19px;border-radius:50%;
+  transform:translateX(-50%);
+  background:radial-gradient(circle at 35% 30%,#f3c1cb 0%,#d24a63 38%,#8f1628 78%,#6d1220 100%);
+  box-shadow:0 4px 7px rgba(60,10,20,.45),inset 0 -2px 4px rgba(0,0,0,.3);
+}
+.polaroid::after{
+  content:"";position:absolute;left:50%;top:6px;z-index:5;
+  width:3px;height:12px;border-radius:2px;
+  transform:translateX(-50%) rotate(4deg);
+  background:linear-gradient(180deg,#8a8a8a,#c9c9c9);
+  box-shadow:1px 2px 3px rgba(60,10,20,.35);
 }
 .polaroid.p1{left:9.5%;top:25.2%;width:39%;--r:-4.5deg;--d:.05s}
 .polaroid.p2{left:51.5%;top:24.8%;width:39%;--r:4deg;--d:.45s}
@@ -321,15 +336,16 @@ button{min-height:2rem;font:inherit}
 .polaroid-card{
   background:#fdfaf2;padding:4.6% 4.6% 0;
   box-shadow:10px 16px 30px rgba(90,50,30,.28),0 3px 8px rgba(90,50,30,.18);
-  transform-origin:50% -6%;
-  animation:polSway 3.1s ease-in-out infinite alternate;
+  /* pivot exactly at the pin so it swings like a pinned photo */
+  transform-origin:50% 0%;
+  animation:polSway 1.55s ease-in-out infinite alternate;
   animation-delay:calc(var(--d) + 1s);will-change:transform;
 }
-.polaroid.p2 .polaroid-card{animation-duration:3.9s}
-.polaroid.p3 .polaroid-card{animation-duration:4.6s}
+.polaroid.p2 .polaroid-card{animation-duration:1.85s}
+.polaroid.p3 .polaroid-card{animation-duration:2.15s}
 @keyframes polSway{
-  from{transform:rotate(-3.5deg) translateY(-9px)}
-  to{transform:rotate(3.5deg) translateY(10px)}
+  from{transform:rotate(-4.5deg)}
+  to{transform:rotate(4.5deg)}
 }
 .polaroid-card img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
 .polaroid-card figcaption{
@@ -349,8 +365,8 @@ button{min-height:2rem;font:inherit}
 .pol-heart.h6{right:13%;top:89%;font-size:28px;color:#c9a45c;animation-delay:-2.8s}
 
 @keyframes polHeartRise{
-  from{transform:translateY(26px) rotate(-14deg) scale(.82);opacity:.5}
-  to{transform:translateY(-42px) rotate(14deg) scale(1.3);opacity:1}
+  from{transform:translateY(26px) rotate(-14deg) scale(.82);opacity:.3}
+  to{transform:translateY(-42px) rotate(14deg) scale(1.15);opacity:.7}
 }
 
 /* Pages 5-10: hearts, stars (and notes on the song page) drifting
@@ -363,9 +379,9 @@ button{min-height:2rem;font:inherit}
 }
 @keyframes driftUp{
   0%{transform:translate(0,0) rotate(-16deg) scale(.8);opacity:0}
-  10%{opacity:.95}
-  50%{transform:translate(var(--sway,26px),calc(min(100vw,560px)*-.95)) rotate(10deg) scale(1.08);opacity:.95}
-  90%{opacity:.9}
+  10%{opacity:.55}
+  50%{transform:translate(var(--sway,26px),calc(min(100vw,560px)*-.95)) rotate(10deg) scale(1.08);opacity:.55}
+  90%{opacity:.5}
   100%{transform:translate(calc(var(--sway,26px)*-.6),calc(min(100vw,560px)*-1.95)) rotate(22deg) scale(1.18);opacity:0}
 }
 /* Final page: a live heart over his printed one, beating with a halo. */
@@ -552,12 +568,16 @@ button{min-height:2rem;font:inherit}
   document.querySelectorAll("[data-sparkle]").forEach(function(scene){
     var box=document.createElement("div");
     box.className="sparkles"+((scene.classList.contains("bg-cream")||scene.classList.contains("bg-paper")||scene.classList.contains("bg-mix"))?" on-cream":""); box.setAttribute("aria-hidden","true");
-    for(var i=0;i<34;i++){
+    for(var i=0;i<10;i++){
       var s=document.createElement("i");
       s.textContent="\u2726";
-      s.style.left=(Math.random()*90+4)+"%";
-      s.style.top=(Math.random()*90+4)+"%";
-      s.style.fontSize=(11+Math.random()*12)+"px";
+      /* keep the sprinkle to the edges so it never covers photos or text */
+      var edge=i%4;
+      if(edge===0){ s.style.left=(Math.random()*10+1)+"%"; s.style.top=(Math.random()*92+3)+"%"; }
+      else if(edge===1){ s.style.left=(Math.random()*10+88)+"%"; s.style.top=(Math.random()*92+3)+"%"; }
+      else if(edge===2){ s.style.left=(Math.random()*88+5)+"%"; s.style.top=(Math.random()*7+1)+"%"; }
+      else{ s.style.left=(Math.random()*88+5)+"%"; s.style.top=(Math.random()*7+91)+"%"; }
+      s.style.fontSize=(7+Math.random()*6)+"px";
       s.style.setProperty("--tw",(1.3+Math.random()*1.9)+"s");
       s.style.animationDelay=(-Math.random()*3)+"s";
       box.appendChild(s);
@@ -572,11 +592,11 @@ button{min-height:2rem;font:inherit}
     var colors=["#a51f35","#c9a45c","#c04a5e","#e9d29c"];
     var box=document.createElement("div");
     box.className="drifters"; box.setAttribute("aria-hidden","true");
-    for(var i=0;i<16;i++){
+    for(var i=0;i<7;i++){
       var d=document.createElement("i");
       d.textContent=glyphs[i%glyphs.length];
-      d.style.left=(3+Math.random()*92)+"%";
-      d.style.fontSize=(16+Math.random()*20)+"px";
+      d.style.left=(i%2? 88+Math.random()*8 : 2+Math.random()*8)+"%";
+      d.style.fontSize=(12+Math.random()*10)+"px";
       d.style.color=colors[i%colors.length];
       d.style.setProperty("--dur",(8+Math.random()*7)+"s");
       d.style.setProperty("--sway",((Math.random()-0.5)*90)+"px");
