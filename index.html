@@ -420,15 +420,17 @@ button{min-height:2rem;font:inherit}
   font-size:clamp(26px,7.5vw,36px);line-height:1;color:#a07c34;
   min-width:.62em;text-align:center;display:inline-block;
 }
-.years-pill .num.tick{animation:numTick .34s ease-out}
+.years-pill .num.tick{animation:numTick .3s ease-out}
 @keyframes numTick{
-  0%{transform:translateY(9px) scale(.82);opacity:.25}
+  0%{transform:translateY(7px) scale(1.5);opacity:.3}
+  55%{transform:translateY(0) scale(.92);opacity:1}
   100%{transform:none;opacity:1}
 }
 .years-pill .lbl{
   font-style:italic;font-size:clamp(16px,4.6vw,20px);letter-spacing:.06em;
 }
-.years-pill.settled{animation:pillSettle 2.6s ease-in-out infinite}
+.scene.in .years-pill.shown{animation:none}
+.scene.in .years-pill.shown.settled{animation:pillSettle 2.6s ease-in-out infinite}
 @keyframes pillSettle{
   0%,100%{transform:translate(-50%,-50%) translateY(0) scale(1)}
   50%{transform:translate(-50%,-50%) translateY(-4px) scale(1.035)}
@@ -712,32 +714,67 @@ button{min-height:2rem;font:inherit}
     document.querySelectorAll(".scene,.reveal,.sent").forEach(function(el){ el.classList.add("in"); });
   }
 
-  /* page 6: count the years 1 to 9 as she arrives, then let it rest */
-  var yearsNum=document.getElementById("yearsNum"), yearsCounted=false;
+  /* page 6: count the years 1 to 9, clearly, every time she arrives.
+     It only starts once the scene is at least 55% visible AND the pill
+     itself is on screen (the pill sits low on the page, so counting on
+     scene entry alone finished before she ever saw it). Leaving the
+     scene or the pill resets it to 1, so the count is never missed. */
+  var yearsNum=document.getElementById("yearsNum");
+  var yearsPill=yearsNum?yearsNum.closest(".years-pill"):null;
+  var yearsTimer=null, sceneReady=false, pillVisible=false, countedForEntry=false;
+  function resetYears(){
+    if(yearsTimer){ clearTimeout(yearsTimer); yearsTimer=null; }
+    if(yearsNum) yearsNum.textContent="1";
+    if(yearsPill) yearsPill.classList.remove("settled");
+  }
   function countYears(){
-    if(yearsCounted||!yearsNum) return;
-    yearsCounted=true;
-    var pill=yearsNum.closest(".years-pill");
+    if(!yearsNum) return;
+    resetYears();
+    if(yearsPill) yearsPill.classList.add("shown");
     if(reduced){ yearsNum.textContent="9"; return; }
     var n=1, step=function(){
       yearsNum.textContent=n;
       yearsNum.classList.remove("tick");
       void yearsNum.offsetWidth;
       yearsNum.classList.add("tick");
-      if(n<9){ n++; setTimeout(step,235); }
-      else if(pill){ setTimeout(function(){ pill.classList.add("settled"); },420); }
+      if(n<9){ n++; yearsTimer=setTimeout(step,300); }
+      else{
+        yearsTimer=setTimeout(function(){
+          if(yearsPill) yearsPill.classList.add("settled");
+        },300);
+      }
     };
-    setTimeout(step,650);
+    step();
+  }
+  function maybeCountYears(){
+    if(sceneReady&&pillVisible&&!countedForEntry){
+      countedForEntry=true;
+      countYears();
+    }
   }
   if("IntersectionObserver" in window){
+    var page6=document.getElementById("page6");
     var yio=new IntersectionObserver(function(entries){
       entries.forEach(function(e){
-        if(e.isIntersecting){ countYears(); yio.disconnect(); }
+        sceneReady=e.intersectionRatio>=.55;
+        if(!sceneReady){ countedForEntry=false; resetYears(); }
+        else maybeCountYears();
       });
-    },{threshold:.35});
-    var page6=document.getElementById("page6");
+    },{threshold:[0,.55,.75]});
     if(page6) yio.observe(page6);
-  }else{ countYears(); }
+    if(yearsPill){
+      var pio=new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          pillVisible=e.isIntersecting;
+          if(!pillVisible){ countedForEntry=false; resetYears(); }
+          else maybeCountYears();
+        });
+      },{threshold:.6});
+      pio.observe(yearsPill);
+    }
+  }else{
+    sceneReady=true; pillVisible=true; maybeCountYears();
+  }
 
   /* scroll progress + page-turn: each scene hinges on its left edge and
      flattens into place as it scrolls up, like turning a book page */
