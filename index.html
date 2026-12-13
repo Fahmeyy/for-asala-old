@@ -86,19 +86,25 @@ button{min-height:2rem;font:inherit}
   opacity:1;transition:opacity 1.1s ease,transform .9s ease;
 }
 #page1.opening .page-bg{opacity:.22;transform:scale(1.035)}
+/* The envelope image is opaque, and his "Open it" line ends at ~33.8% of
+   the frame height — so the wrap sits lower (top:38%) and the float is
+   downward-biased: it only ever travels down from there, never up.
+   Even at the float's highest point, rotation + scale lift the top
+   corner only ~1.6% of the frame, keeping a clear gap under "Open it"
+   so the line stays fully readable through the whole cycle. */
 .envelope-wrap{
-  position:absolute;left:8%;top:33.985%;width:84%;aspect-ratio:1575/934;z-index:3;
+  position:absolute;left:8%;top:38%;width:84%;aspect-ratio:1575/934;z-index:3;
   animation:envelopeFloat 3s ease-in-out infinite;will-change:transform;
   transition:transform .85s cubic-bezier(.22,.8,.3,1);
 }
 .envelope-wrap>img{width:100%;height:100%;display:block}
 @keyframes envelopeFloat{
-  0%,100%{transform:translateY(16px) rotate(2.6deg) scale(1)}
-  50%{transform:translateY(-16px) rotate(-2.6deg) scale(1.04)}
+  0%,100%{transform:translateY(32px) rotate(2.6deg) scale(1)}
+  50%{transform:translateY(0) rotate(-2.6deg) scale(1.04)}
 }
 #page1.opening .envelope-wrap{
   animation:none;
-  transform:translateY(-24px) scale(1.055) rotate(-.45deg);
+  transform:translateY(-4px) scale(1.055) rotate(-.45deg);
 }
 #page1 .sparkles{z-index:2}
 #page1 .sparkles i{
@@ -129,7 +135,7 @@ button{min-height:2rem;font:inherit}
   -webkit-appearance:none;appearance:none;
 }
 .tap:focus-visible{outline:2px solid var(--gold-light);outline-offset:-6px;border-radius:10px}
-#envelopeTap{left:19%;right:19%;top:38.5%;height:23%}
+#envelopeTap{left:19%;right:19%;top:43%;height:26%}
 #songTap{left:32%;right:32%;top:67.5%;height:11%}
 
 .hint{
@@ -877,7 +883,7 @@ button{min-height:2rem;font:inherit}
     muteBtn.classList.add("show");
     tapHint.style.display="none";
     var frame=page1.querySelector(".page-frame").getBoundingClientRect();
-    burst(frame.left+frame.width*0.508,frame.top+frame.height*0.523,16);
+    burst(frame.left+frame.width*0.508,frame.top+frame.height*0.57,16);
     page1.classList.add("opening");
     setTimeout(function(){
       document.body.classList.remove("locked");
