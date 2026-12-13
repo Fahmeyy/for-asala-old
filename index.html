@@ -508,27 +508,6 @@ button{min-height:2rem;font:inherit}
   100%{transform:translate(calc(-50% + var(--dx)),calc(-50% - 110px)) scale(1.15) rotate(var(--rot));opacity:0}
 }
 
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  html{scroll-behavior:auto}
-  .scene>img.page,.reveal,.sent{opacity:1;transform:none;filter:none;top:0}
-  .scene:not(.letter-scene),.letter-wrap{transform:none}
-  .scene::before,.scene::after{display:none}
-  .page-frame>.page-bg{opacity:1}
-  .envelope-wrap{transform:none}
-  .film-track{animation:none;transform:none}
-  .film-window,.favorite-tag,.letter-seal{animation:none}
-  .film-photo img,.film-heart,.pol-heart{transform:none}
-  .drifters{display:none}
-  .final-heart{animation:none;transform:translate(-50%,-50%) scaleX(1.22)}
-  .final-heart::after{display:none}
-  .letter-paper h2{animation:none;-webkit-text-fill-color:#2e1a16}
-  .polaroid{opacity:1;transform:rotate(var(--r))}
-  .polaroid-card{transform:none}
-  .golden-frame img{transform:none}
-  .golden-glow{display:none}
-  .years-counter{opacity:1;transform:translate(-50%,-50%)}
-}
 </style>
 </head>
 <body class="locked">
@@ -658,7 +637,7 @@ button{min-height:2rem;font:inherit}
 <script>
 (function(){
   "use strict";
-  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduced = false; /* animations always run, even if the phone has "Remove animations" on */
 
   /* twinkling sparkles over the dark pages */
   document.querySelectorAll("[data-sparkle]").forEach(function(scene){
