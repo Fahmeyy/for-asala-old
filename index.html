@@ -409,16 +409,25 @@ button{min-height:2rem;font:inherit}
    caps beside it, and a thin gold line underneath that draws itself as
    the count climbs to nine. Nothing covers his text. */
 .years-counter{
-  position:absolute;left:50%;top:83.5%;z-index:5;
-  display:flex;flex-direction:column;align-items:center;
+  position:absolute;left:50%;top:82.9%;z-index:5;
+  display:flex;flex-direction:column;align-items:center;overflow:visible;
   color:#6d1220;white-space:nowrap;pointer-events:none;
   transform:translate(-50%,-50%);
 }
-.years-row{display:flex;align-items:center;gap:clamp(10px,3vw,16px)}
+.years-row{display:flex;align-items:center;gap:clamp(10px,3vw,16px);overflow:visible}
 .years-counter .num{
   font-family:"Playfair Display",Georgia,serif;font-weight:600;
-  font-size:clamp(34px,11.5vw,60px);line-height:.9;
-  min-width:.58em;text-align:center;display:inline-block;
+  /* Playfair's default figures are old-style: the 9's tail descends below
+     the baseline, and with background-clip:text a tight line-height left
+     that tail outside the painted box — the numeral looked cut off.
+     Lining figures keep the whole 9 on the baseline, and the generous
+     line-height + padding (pulled back with negative margins so the
+     layout doesn't shift) guarantee the full glyph always paints. */
+  font-variant-numeric:lining-nums;
+  font-feature-settings:"lnum" 1;
+  font-size:clamp(34px,11.5vw,60px);line-height:1.15;
+  min-width:.62em;text-align:center;display:inline-block;overflow:visible;
+  padding:.06em .1em .16em;margin:-.16em -.1em -.22em;
   background:linear-gradient(165deg,#8a6420 0%,#c9a45c 38%,#e9d29c 52%,#b98a3e 68%,#8a6420 100%);
   -webkit-background-clip:text;background-clip:text;
   -webkit-text-fill-color:transparent;color:#a07c34;
@@ -437,7 +446,7 @@ button{min-height:2rem;font:inherit}
   color:#6d1220;line-height:1.1;
 }
 .years-line{
-  margin-top:clamp(7px,2vw,11px);width:min(48vw,250px);height:2px;border-radius:2px;
+  margin-top:clamp(9px,2.4vw,13px);width:min(48vw,250px);height:2px;border-radius:2px;
   background:rgba(160,124,52,.22);overflow:hidden;
 }
 .years-line i{
