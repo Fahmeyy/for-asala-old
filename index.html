@@ -1830,29 +1830,67 @@ button{min-height:2rem;font:inherit}
      into the letter (or back up to the teaser) until she taps it.
      The tap plays concept B: flap opens, the letter rises out of the
      envelope at full width, and only then is the scroll released into
-     the letter scene, with the remaining pages following behind. */
+     the letter scene, with the remaining pages following behind.
+     And just like the teaser, once the letter scene is reached the
+     envelope scene is taken out of the page flow altogether (scroll
+     shifted by exactly its height, so nothing on screen moves): the
+     letter becomes the very top of the page and there is simply
+     nothing above it to scroll back up to — no peek, no rubber-band.
+     The only way back is the finale's "open it again", which puts
+     the envelope (and the teaser) back before gliding up. */
   var page1=document.getElementById("page1"),
       page2=document.getElementById("page2"),
       tapHint=document.getElementById("tapHint");
-  var journeyReleased=false, openingTimer=null, stageResetTimer=null;
+  var journeyReleased=false, openingTimer=null;
+  var envelopeSealed=false, envSealTimer=null, reachedLetter=false;
   function resetEnvelopeStage(){
-    if(stageResetTimer){ clearTimeout(stageResetTimer); stageResetTimer=null; }
     page1.classList.add("no-anim");
     page1.classList.remove("opening");
     void page1.offsetWidth;
     page1.classList.remove("no-anim");
   }
-  /* after the journey is released, quietly re-close the envelope once
-     its scene has left the screen, so scrolling back up to it shows
-     the closed envelope again (scroll stays free — it is opened) */
-  function scheduleStageReset(){
-    if(stageResetTimer) clearTimeout(stageResetTimer);
-    stageResetTimer=setTimeout(function(){
-      stageResetTimer=null;
-      var r=page1.getBoundingClientRect();
-      if(r.bottom<=0||r.top>=window.innerHeight) resetEnvelopeStage();
-      else scheduleStageReset();
-    },500);
+  function sealEnvelope(){
+    if(envSealTimer){ clearTimeout(envSealTimer); envSealTimer=null; }
+    window.removeEventListener("scroll",watchLetterGlide);
+    if(!journeyReleased||envelopeSealed) return;
+    var h=page1.offsetHeight, y=window.scrollY;
+    page1.style.display="none";
+    void document.body.offsetHeight;
+    window.scrollTo({top:Math.max(0,y-h),behavior:"instant"});
+    envelopeSealed=true;
+    onScroll();
+  }
+  function scheduleEnvSeal(delay){
+    if(envSealTimer) clearTimeout(envSealTimer);
+    envSealTimer=setTimeout(sealEnvelope,delay);
+  }
+  function watchLetterGlide(){
+    if(!journeyReleased||envelopeSealed) return;
+    var floor=page1.offsetHeight;
+    if(window.scrollY>=floor-2){
+      reachedLetter=true;
+      /* seal once the glide (and any momentum) settles, so sealing
+         never fights the scroll itself */
+      scheduleEnvSeal(220);
+    }else if(reachedLetter){
+      /* arrived at the letter, then pulled back up: seal at once
+         so the envelope never peeks back into view */
+      sealEnvelope();
+    }
+  }
+  function cancelEnvSeal(){
+    if(envSealTimer){ clearTimeout(envSealTimer); envSealTimer=null; }
+    window.removeEventListener("scroll",watchLetterGlide);
+    reachedLetter=false;
+  }
+  function restoreEnvelope(){
+    cancelEnvSeal();
+    if(!envelopeSealed) return;
+    page1.style.display="";
+    var h=page1.offsetHeight;
+    window.scrollTo({top:window.scrollY+h,behavior:"instant"});
+    envelopeSealed=false;
+    onScroll();
   }
   document.getElementById("envelopeTap").addEventListener("click",function(){
     if(opened) return;
@@ -1865,9 +1903,13 @@ button{min-height:2rem;font:inherit}
     openingTimer=setTimeout(function(){
       openingTimer=null;
       journeyReleased=true;
+      reachedLetter=false;
       document.body.classList.remove("locked");
+      window.addEventListener("scroll",watchLetterGlide,{passive:true});
       page2.scrollIntoView({behavior:reduced?"auto":"smooth"});
-      scheduleStageReset();
+      scheduleEnvSeal(1600); /* fallback if the glide is interrupted
+         or yields no scroll events: the envelope still seals away
+         and the letter becomes the top of the page */
     },reduced?60:2350);
   });
 
@@ -2018,6 +2060,7 @@ button{min-height:2rem;font:inherit}
     var p10=document.getElementById("page10");
     if(p10) p10.classList.remove("arrived");
     if(finale) finale.classList.remove("play");
+    restoreEnvelope();
     restoreTeaser();
     armReturnLock();
     teaser.scrollIntoView({behavior:reduced?"auto":"smooth"});
