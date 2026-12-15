@@ -1701,8 +1701,6 @@ button{min-height:2rem;font:inherit}
   document.getElementById("envelopeTap").addEventListener("click",function(){
     if(opened) return;
     opened=true;
-    startMusic();
-    muteBtn.classList.add("show");
     tapHint.style.display="none";
     var frame=page1.querySelector(".page-frame").getBoundingClientRect();
     burst(frame.left+frame.width*0.508,frame.top+frame.height*0.57,16);
@@ -1715,7 +1713,9 @@ button{min-height:2rem;font:inherit}
   });
 
   /* teaser: scroll is locked until she taps, then glide to the
-     envelope. The music still starts at the envelope tap, as before. */
+     envelope. The music starts right here, at the "tap to begin"
+     tap — if the player is not ready yet, wantPlay makes it start
+     as soon as it is. */
   var teaser=document.getElementById("teaser"), begun=false, returnTimer=null;
   function cancelReturnLock(){
     if(returnTimer){ clearTimeout(returnTimer); returnTimer=null; }
@@ -1752,6 +1752,8 @@ button{min-height:2rem;font:inherit}
     if(begun) return;
     begun=true;
     cancelReturnLock();
+    startMusic();
+    muteBtn.classList.add("show");
     document.body.classList.remove("locked");
     page1.scrollIntoView({behavior:reduced?"auto":"smooth"});
   });
