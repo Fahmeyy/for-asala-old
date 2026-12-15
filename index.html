@@ -118,10 +118,12 @@ button{min-height:2rem;font:inherit}
    invisible, so the scene is exactly as designed. On tap, in sequence:
    the flap overlay (his flap's own burgundy, thin gold edge) rotates
    open, the dark cavity and a feathered patch fade the printed flap
-   and gold seal away underneath it, then the cream letter — clipped
-   at the envelope's mouth so it can only ever appear above it, never
-   over the envelope front — rises out and unfolds to fill the scene
-   before the scroll glides into the letter page. */
+   and gold seal away underneath it, then the cream letter rises out.
+   Concept A: the letter is at its full final width from the very
+   first frame — it never narrows, widens or scales; the motion is a
+   pure vertical rise, clipped at the envelope's mouth so it emerges
+   from inside, until it stands fully out at the same size and place
+   it always ended, before the scroll glides into the letter page. */
 .env-cavity,.env-seal-fade,.env-flap{position:absolute;pointer-events:none;opacity:0}
 .env-cavity{
   left:17.3%;top:24.4%;width:65.5%;height:40.3%;z-index:2;
@@ -137,18 +139,20 @@ button{min-height:2rem;font:inherit}
   transform-origin:50% 0;will-change:transform,opacity;
 }
 .env-flap svg{width:100%;height:100%;display:block;overflow:visible}
+/* the clip is exactly the letter's final width (92.4% of the wrap,
+   centred), and its bottom edge is the envelope's mouth */
 .env-letter-clip{
-  position:absolute;left:21.5%;top:-175%;width:57%;height:199.3%;z-index:4;
+  position:absolute;left:3.8%;top:-175%;width:92.4%;height:199.3%;z-index:4;
   overflow:hidden;pointer-events:none;clip-path:inset(0 0 0 0);
 }
 .env-letter{
-  position:absolute;left:0;right:0;bottom:0;height:54%;
+  position:absolute;left:0;right:0;bottom:0;height:87.5%;
   background:
     radial-gradient(90% 34% at 18% 6%,rgba(201,164,92,.14),transparent 60%),
     radial-gradient(80% 30% at 88% 92%,rgba(160,120,70,.12),transparent 60%),
     linear-gradient(175deg,#f3eee1,#eae4d3 55%,#e3dcc9);
   clip-path:polygon(1.2% 0,9% .6%,18% .1%,27% .7%,36% .15%,45% .8%,55% .12%,64% .7%,73% .1%,82% .65%,91% .15%,98.8% .8%,100% 5%,99.4% 14%,100% 26%,99.3% 38%,100% 52%,99.4% 66%,100% 80%,99.3% 92%,99.5% 99.6%,93% 100%,86% 99.7%,78% 99.95%,70% 99.65%,61% 100%,53% 99.75%,44% 99.95%,36% 99.7%,27% 100%,19% 99.8%,11% 99.95%,1% 99.8%,0 92%,.7% 80%,0 68%,.6% 54%,0 42%,.7% 30%,0 20%,.5% 10%,0 4%);
-  transform:translateY(103%) scale(.94);transform-origin:50% 100%;
+  transform:translateY(103%);
   will-change:transform;
 }
 .env-letter-seal{
@@ -159,7 +163,7 @@ button{min-height:2rem;font:inherit}
 .env-letter p{
   margin-top:42%;text-align:center;white-space:nowrap;
   font-family:"Playfair Display",Georgia,serif;font-weight:600;
-  font-size:clamp(10px,3.2vw,15px);letter-spacing:.2em;text-indent:.2em;
+  font-size:clamp(16px,5.2vw,24px);letter-spacing:.2em;text-indent:.2em;
   color:#2e1a16;line-height:1.3;
 }
 #page1.opening .env-flap{animation:flapOpen 2.45s ease both}
@@ -187,17 +191,20 @@ button{min-height:2rem;font:inherit}
   0%,70%{opacity:1}
   100%{opacity:0}
 }
-#page1.opening .env-letter{animation:letterJourney 2.45s cubic-bezier(.22,.8,.3,1) both}
+/* pure vertical rise, full width throughout: the letter slides
+   straight up out of the envelope over ~1.45s with a gentle ease-out,
+   like a hand pulling it free, then holds while the envelope fades */
+#page1.opening .env-letter{animation:letterJourney 2.45s cubic-bezier(.39,.58,.57,1) both}
 @keyframes letterJourney{
-  0%,22%{transform:translateY(103%) scale(.94)}
-  62%{transform:translateY(38%) scale(1)}
-  76%{transform:translateY(34%) scale(1.07)}
-  100%{transform:translateY(20%) scale(1.62)}
+  0%,22%{transform:translateY(103%)}
+  82%,100%{transform:translateY(12.3%)}
 }
+/* only the bottom of the clip opens, late, as the envelope fades —
+   the letter's width is never touched */
 #page1.opening .env-letter-clip{animation:letterUnclip 2.45s cubic-bezier(.22,.8,.3,1) both}
 @keyframes letterUnclip{
   0%,64%{clip-path:inset(0 0 0 0)}
-  100%{clip-path:inset(-6% -30% -36% -30%)}
+  100%{clip-path:inset(0 0 -36% 0)}
 }
 /* silent reset once the envelope scene is off screen (or on replay),
    so returning to it never shows the opening running in reverse */
@@ -1822,7 +1829,7 @@ button{min-height:2rem;font:inherit}
   /* the envelope: scroll stays locked here — she cannot scroll down
      into the letter (or back up to the teaser) until she taps it.
      The tap plays concept B: flap opens, the letter rises out of the
-     envelope and unfolds, and only then is the scroll released into
+     envelope at full width, and only then is the scroll released into
      the letter scene, with the remaining pages following behind. */
   var page1=document.getElementById("page1"),
       page2=document.getElementById("page2"),
