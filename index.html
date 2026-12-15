@@ -119,11 +119,13 @@ button{min-height:2rem;font:inherit}
    the flap overlay (his flap's own burgundy, thin gold edge) rotates
    open, the dark cavity and a feathered patch fade the printed flap
    and gold seal away underneath it, then the cream letter rises out.
-   Concept A: the letter is at its full final width from the very
-   first frame — it never narrows, widens or scales; the motion is a
-   pure vertical rise, clipped at the envelope's mouth so it emerges
-   from inside, until it stands fully out at the same size and place
-   it always ended, before the scroll glides into the letter page. */
+   Concept C: the letter is slightly narrower than the envelope
+   itself (60% of the wrap against the envelope's 65.5%), so it
+   visibly fits through the envelope's mouth. It never narrows,
+   widens or scales; the motion is a pure vertical rise, clipped at
+   the mouth so it emerges from inside, and it keeps that same
+   narrower width into the letter page below — the paper there is
+   sized to match the letter as it stands fully out. */
 .env-cavity,.env-seal-fade,.env-flap{position:absolute;pointer-events:none;opacity:0}
 .env-cavity{
   left:17.3%;top:24.4%;width:65.5%;height:40.3%;z-index:2;
@@ -139,10 +141,11 @@ button{min-height:2rem;font:inherit}
   transform-origin:50% 0;will-change:transform,opacity;
 }
 .env-flap svg{width:100%;height:100%;display:block;overflow:visible}
-/* the clip is exactly the letter's final width (92.4% of the wrap,
-   centred), and its bottom edge is the envelope's mouth */
+/* the clip is exactly the letter's width (60% of the wrap, centred —
+   a clear margin inside the envelope's 17.3-82.8% span on both
+   sides), and its bottom edge is the envelope's mouth */
 .env-letter-clip{
-  position:absolute;left:3.8%;top:-175%;width:92.4%;height:199.3%;z-index:4;
+  position:absolute;left:20%;top:-175%;width:60%;height:199.3%;z-index:4;
   overflow:hidden;pointer-events:none;clip-path:inset(0 0 0 0);
 }
 .env-letter{
@@ -156,14 +159,14 @@ button{min-height:2rem;font:inherit}
   will-change:transform;
 }
 .env-letter-seal{
-  position:absolute;left:50%;top:5%;width:37%;display:block;
+  position:absolute;left:50%;top:5%;width:44%;display:block;
   transform:translateX(-50%);
   filter:drop-shadow(0 8px 11px rgba(0,0,0,.32));
 }
 .env-letter p{
-  margin-top:42%;text-align:center;white-space:nowrap;
+  margin-top:58%;text-align:center;white-space:nowrap;
   font-family:"Playfair Display",Georgia,serif;font-weight:600;
-  font-size:clamp(16px,5.2vw,24px);letter-spacing:.2em;text-indent:.2em;
+  font-size:clamp(12px,3.4vw,17px);letter-spacing:.16em;text-indent:.16em;
   color:#2e1a16;line-height:1.3;
 }
 #page1.opening .env-flap{animation:flapOpen 2.45s ease both}
@@ -191,13 +194,13 @@ button{min-height:2rem;font:inherit}
   0%,70%{opacity:1}
   100%{opacity:0}
 }
-/* pure vertical rise, full width throughout: the letter slides
-   straight up out of the envelope over ~1.45s with a gentle ease-out,
+/* pure vertical rise at one constant width: the letter slides
+   straight up out of the envelope over ~1.35s with a gentle ease-out,
    like a hand pulling it free, then holds while the envelope fades */
 #page1.opening .env-letter{animation:letterJourney 2.45s cubic-bezier(.39,.58,.57,1) both}
 @keyframes letterJourney{
-  0%,22%{transform:translateY(103%)}
-  82%,100%{transform:translateY(12.3%)}
+  0%,21%{transform:translateY(103%)}
+  76%,100%{transform:translateY(12.3%)}
 }
 /* only the bottom of the clip opens, late, as the envelope fades —
    the letter's width is never touched */
@@ -258,21 +261,28 @@ button{min-height:2rem;font:inherit}
 #tapHint{bottom:7.5%;animation:pulseHint 1.6s ease-in-out infinite}
 @keyframes pulseHint{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.1)}}
 /* Page 2: his letter, live — his torn paper, his heart seal, his serif,
-   paragraphs appearing one by one as she scrolls, Arabic line at the end. */
+   paragraphs appearing one by one as she scrolls, Arabic line at the end.
+   Concept C: the paper keeps the exact width the letter had as it came
+   out of the envelope — 60% of the envelope wrap (itself 84% of the
+   page frame, scaled 1.055 while opening), i.e. .532 of the frame
+   width — so the sheet she reads is the sheet that fit through the
+   envelope's mouth, never wider. Type and seal scale down with it and
+   the scene simply grows taller to hold the full text. */
 .letter-scene{
   height:auto;min-height:100svh;overflow:visible;
   background:radial-gradient(130% 60% at 50% 0%,#3d0a14 0%,#320b10 55%,#2a050d 100%);
-  padding:104px 18px 34px;
+  padding:84px 18px 34px;
 }
 .letter-scene .sparkles{z-index:1}
 .letter-wrap{
-  position:relative;z-index:3;max-width:480px;margin:0 auto;
+  position:relative;z-index:3;margin:0 auto;
+  width:calc(min(100vw,560px,56.26svh)*.532);
   filter:drop-shadow(0 26px 34px rgba(0,0,0,.5));
   transform-origin:left center;will-change:transform;
   transform:perspective(1400px) rotateY(var(--flip)) translateY(var(--flip-lift)) scale(var(--flip-scale));
 }
 .letter-seal{
-  position:absolute;left:50%;top:0;z-index:4;width:min(168px,44vw);
+  position:absolute;left:50%;top:0;z-index:4;width:44%;
   transform:translate(-50%,-54%);display:block;
   filter:drop-shadow(0 10px 14px rgba(0,0,0,.35));
   animation:sealBeat 2.2s ease-in-out infinite;will-change:transform;
@@ -289,12 +299,12 @@ button{min-height:2rem;font:inherit}
     radial-gradient(90% 34% at 18% 6%,rgba(201,164,92,.14),transparent 60%),
     radial-gradient(80% 30% at 88% 92%,rgba(160,120,70,.12),transparent 60%),
     linear-gradient(175deg,#f3eee1,#eae4d3 55%,#e3dcc9);
-  padding:112px clamp(24px,7.5vw,42px) 44px;
+  padding:70px clamp(18px,5vw,26px) 40px;
   clip-path:polygon(1.2% 0,9% .35%,18% .05%,27% .4%,36% .1%,45% .45%,55% .08%,64% .4%,73% .05%,82% .38%,91% .1%,98.8% .45%,100% 4%,99.4% 12%,100% 22%,99.3% 33%,100% 45%,99.4% 57%,100% 69%,99.3% 80%,100% 90%,99.5% 99.75%,93% 100%,86% 99.82%,78% 99.95%,70% 99.8%,61% 100%,53% 99.85%,44% 99.97%,36% 99.82%,27% 100%,19% 99.86%,11% 99.96%,1% 99.88%,0 92%,.7% 82%,0 71%,.6% 59%,0 47%,.7% 35%,0 24%,.5% 13%,0 5%);
 }
 .letter-paper h2{
   font-family:"Playfair Display",Georgia,serif;font-weight:600;
-  font-size:clamp(18px,5vw,24px);letter-spacing:.22em;text-indent:.22em;white-space:nowrap;
+  font-size:clamp(12.5px,3.5vw,16px);letter-spacing:.15em;text-indent:.15em;white-space:nowrap;
   text-align:center;color:#2e1a16;line-height:1.25;
   background:linear-gradient(110deg,#2e1a16 32%,#c9a45c 46%,#f0dca6 50%,#c9a45c 54%,#2e1a16 68%);
   background-size:240% 100%;-webkit-background-clip:text;background-clip:text;
@@ -309,7 +319,7 @@ button{min-height:2rem;font:inherit}
 }
 .letter-paper p.letter-body{
   font-family:"Playfair Display",Georgia,serif;font-weight:500;
-  font-size:clamp(15.5px,4.35vw,17.5px);line-height:1.55;
+  font-size:clamp(14.5px,3.9vw,16px);line-height:1.62;
   text-align:justify;
   /* every word stays whole on one line — never hyphenated or split */
   hyphens:none;-webkit-hyphens:none;
@@ -334,13 +344,13 @@ button{min-height:2rem;font:inherit}
   margin:0 auto 14px;color:#a07c34;font-size:15px;
 }
 .arabic-end .rule::before,.arabic-end .rule::after{
-  content:"";height:1px;width:58px;
+  content:"";height:1px;width:42px;
   background:linear-gradient(90deg,transparent,#a07c34);
 }
 .arabic-end .rule::after{background:linear-gradient(90deg,#a07c34,transparent)}
 .arabic-end p{
   font-family:"Amiri",serif;font-weight:700;
-  font-size:clamp(19px,5vw,22px);line-height:1.7;color:#6d1220;margin:0;text-align:center;
+  font-size:clamp(17px,4.6vw,20px);line-height:1.7;color:#6d1220;margin:0;text-align:center;
 }
 
 /* Page 3: his collage as the backdrop, with the printed strip removed
@@ -1829,7 +1839,8 @@ button{min-height:2rem;font:inherit}
   /* the envelope: scroll stays locked here — she cannot scroll down
      into the letter (or back up to the teaser) until she taps it.
      The tap plays concept B: flap opens, the letter rises out of the
-     envelope at full width, and only then is the scroll released into
+     envelope at its narrower-than-the-envelope width (concept C),
+     and only then is the scroll released into
      the letter scene, with the remaining pages following behind.
      And just like the teaser, once the letter scene is reached the
      envelope scene is taken out of the page flow altogether (scroll
