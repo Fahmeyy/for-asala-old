@@ -1716,10 +1716,42 @@ button{min-height:2rem;font:inherit}
 
   /* teaser: scroll is locked until she taps, then glide to the
      envelope. The music still starts at the envelope tap, as before. */
-  var teaser=document.getElementById("teaser"), begun=false;
+  var teaser=document.getElementById("teaser"), begun=false, returnTimer=null;
+  function cancelReturnLock(){
+    if(returnTimer){ clearTimeout(returnTimer); returnTimer=null; }
+    window.removeEventListener("scroll",lockAtTeaser);
+    window.removeEventListener("scrollend",lockAtTeaser);
+  }
+  /* once the glide back reaches the teaser, re-apply the initial
+     state: scroll locked there, entrance animations replayed, until
+     she taps "tap to begin" again */
+  function lockAtTeaser(){
+    if(begun){ cancelReturnLock(); return; }
+    if(window.scrollY>2) return;
+    cancelReturnLock();
+    document.body.classList.add("locked");
+    var parts=teaser.querySelectorAll(".teaser-star,.teaser-title,.teaser-sub,.teaser-btn");
+    parts.forEach(function(el){ el.style.animation="none"; });
+    void teaser.offsetWidth;
+    parts.forEach(function(el){ el.style.animation=""; });
+  }
+  function armReturnLock(){
+    cancelReturnLock();
+    window.addEventListener("scroll",lockAtTeaser,{passive:true});
+    window.addEventListener("scrollend",lockAtTeaser);
+    /* if the glide is interrupted or never lands, settle on the
+       teaser anyway so the replay always starts from the beginning */
+    returnTimer=setTimeout(function(){
+      returnTimer=null;
+      if(begun){ cancelReturnLock(); return; }
+      window.scrollTo({top:0,behavior:"instant"});
+      lockAtTeaser();
+    },3500);
+  }
   teaser.addEventListener("click",function(){
     if(begun) return;
     begun=true;
+    cancelReturnLock();
     document.body.classList.remove("locked");
     page1.scrollIntoView({behavior:reduced?"auto":"smooth"});
   });
@@ -1738,11 +1770,13 @@ button{min-height:2rem;font:inherit}
     fio.observe(finale);
   }
 
-  /* "open it again": back to the envelope scene (not the teaser),
+  /* "open it again": back to the very first scene — the teaser —
+     with scroll locked there again until "tap to begin" is tapped,
      music untouched and still playing, and every scene re-armed so
-     the journey replays — letter reveals, the 9-years count, the
-     road light and closing, and this finale's star path. */
+     the whole journey replays — letter reveals, the 9-years count,
+     the road light and closing, and this finale's star path. */
   document.getElementById("againBtn").addEventListener("click",function(){
+    begun=false;
     opened=false;
     tapHint.style.display="";
     page1.classList.remove("opening");
@@ -1755,7 +1789,8 @@ button{min-height:2rem;font:inherit}
     var p10=document.getElementById("page10");
     if(p10) p10.classList.remove("arrived");
     if(finale) finale.classList.remove("play");
-    page1.scrollIntoView({behavior:reduced?"auto":"smooth"});
+    armReturnLock();
+    teaser.scrollIntoView({behavior:reduced?"auto":"smooth"});
   });
 
   /* hearts wherever she taps */
