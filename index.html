@@ -32,11 +32,11 @@
   --cream:#f5ecdb; --red-soft:#c04a5e;
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{scroll-behavior:smooth;overflow-x:clip;overscroll-behavior-y:none}
 body{
   background:var(--wine);color:var(--cream);
   font-family:"Cormorant Garamond",Georgia,serif;
-  overflow-x:clip;
+  overflow-x:clip;overscroll-behavior-y:none;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 body.locked{overflow:hidden;height:100svh}
@@ -1725,8 +1725,55 @@ button{min-height:2rem;font:inherit}
   /* teaser: scroll is locked until she taps, then glide to the
      envelope. The music starts right here, at the "tap to begin"
      tap — if the player is not ready yet, wantPlay makes it start
-     as soon as it is. */
+     as soon as it is. Once she has reached the envelope, the teaser
+     is taken out of the page flow altogether (and the scroll
+     position shifted by exactly its height, so nothing on screen
+     moves): the envelope becomes the very top of the page and there
+     is simply nothing above it to scroll back up to — no peek, no
+     rubber-band. The only way back is the finale's "open it again",
+     which puts the teaser back before gliding up to it. */
   var teaser=document.getElementById("teaser"), begun=false, returnTimer=null;
+  var teaserSealed=false, sealTimer=null, reachedEnvelope=false;
+  function sealTeaser(){
+    if(sealTimer){ clearTimeout(sealTimer); sealTimer=null; }
+    window.removeEventListener("scroll",watchBeginGlide);
+    if(!begun||teaserSealed) return;
+    var h=teaser.offsetHeight, y=window.scrollY;
+    teaser.style.display="none";
+    void document.body.offsetHeight;
+    window.scrollTo({top:Math.max(0,y-h),behavior:"instant"});
+    teaserSealed=true;
+    onScroll();
+  }
+  function scheduleSeal(delay){
+    if(sealTimer) clearTimeout(sealTimer);
+    sealTimer=setTimeout(sealTeaser,delay);
+  }
+  function watchBeginGlide(){
+    if(!begun||teaserSealed) return;
+    var floor=teaser.offsetHeight;
+    if(window.scrollY>=floor-2) reachedEnvelope=true;
+    /* arrived at the envelope, then pulled back up: seal at once
+       so the teaser never peeks back into view */
+    if(reachedEnvelope&&window.scrollY<floor-2){ sealTeaser(); return; }
+    /* otherwise seal once the glide (and any momentum) settles,
+       so sealing never fights the scroll itself */
+    scheduleSeal(220);
+  }
+  function cancelSeal(){
+    if(sealTimer){ clearTimeout(sealTimer); sealTimer=null; }
+    window.removeEventListener("scroll",watchBeginGlide);
+    reachedEnvelope=false;
+  }
+  function restoreTeaser(){
+    cancelSeal();
+    if(!teaserSealed) return;
+    teaser.style.display="";
+    var h=teaser.offsetHeight;
+    window.scrollTo({top:window.scrollY+h,behavior:"instant"});
+    teaserSealed=false;
+    onScroll();
+  }
   function cancelReturnLock(){
     if(returnTimer){ clearTimeout(returnTimer); returnTimer=null; }
     window.removeEventListener("scroll",lockAtTeaser);
@@ -1765,7 +1812,10 @@ button{min-height:2rem;font:inherit}
     startMusic();
     muteBtn.classList.add("show");
     document.body.classList.remove("locked");
+    reachedEnvelope=false;
+    window.addEventListener("scroll",watchBeginGlide,{passive:true});
     page1.scrollIntoView({behavior:reduced?"auto":"smooth"});
+    scheduleSeal(1600); /* fallback if the glide yields no scroll events */
   });
 
   /* finale: the star path draws when the scene is well into view;
@@ -1801,6 +1851,7 @@ button{min-height:2rem;font:inherit}
     var p10=document.getElementById("page10");
     if(p10) p10.classList.remove("arrived");
     if(finale) finale.classList.remove("play");
+    restoreTeaser();
     armReturnLock();
     teaser.scrollIntoView({behavior:reduced?"auto":"smooth"});
   });
