@@ -1924,7 +1924,7 @@ html{scroll-snap-type:y proximity}
     window.removeEventListener("scroll",watchBeginGlide);
     if(!begun||teaserSealed) return;
     var h=teaser.offsetHeight, y=window.scrollY;
-    teaser.style.display="none";
+    teaser.style.display="none"; if(teaser.parentElement&&teaser.parentElement.classList.contains("screen"))teaser.parentElement.style.display="none";
     void document.body.offsetHeight;
     window.scrollTo({top:Math.max(0,y-h),behavior:"instant"});
     teaserSealed=true;
@@ -1968,7 +1968,7 @@ html{scroll-snap-type:y proximity}
   function restoreTeaser(){
     cancelSeal();
     if(!teaserSealed) return;
-    teaser.style.display="";
+    teaser.style.display=""; if(teaser.parentElement&&teaser.parentElement.classList.contains("screen"))teaser.parentElement.style.display="";
     var h=teaser.offsetHeight;
     window.scrollTo({top:window.scrollY+h,behavior:"instant"});
     teaserSealed=false;
