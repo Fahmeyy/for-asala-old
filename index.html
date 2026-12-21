@@ -1926,6 +1926,7 @@ button{min-height:2rem;font:inherit}
     if(begun&&!journeyReleased){
       window.scrollTo({top:0,behavior:"instant"});
       document.body.classList.add("locked");
+      document.body.scrollTop=0; document.documentElement.scrollTop=0; window.scrollTo({top:0,behavior:"instant"});
     }
     onScroll();
   }
