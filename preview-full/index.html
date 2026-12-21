@@ -10,7 +10,7 @@
 <meta property="og:title" content="Happy New Year, my star">
 <meta property="og:description" content="a small surprise, made with love">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://fahmeyy.github.io/for-asalla/preview.jpg">
+<meta property="og:image" content="https://fahmeyy.github.io/for-asala-old/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -1437,7 +1437,6 @@ html{scroll-snap-type:y proximity}
   <audio id="voiceNote" preload="auto"></audio>
 </div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 (function(){
   "use strict";
@@ -1796,6 +1795,7 @@ html{scroll-snap-type:y proximity}
       }
     });
   };
+  var ytScript=document.createElement("script"); ytScript.src="https://www.youtube.com/iframe_api"; ytScript.async=true; document.head.appendChild(ytScript);
   function startMusic(){
     wantPlay=true;
     if(playerReady&&player) player.playVideo();
@@ -2242,6 +2242,19 @@ html{scroll-snap-type:y proximity}
       /* playback refused despite the tap: move on to the video note */
       noteLater(showVideoNote,600);
     });
+    /* stall safety: if the voice file hangs while loading (no
+       'ended', no 'error', no progress), move on to the video note
+       instead of freezing the journey. While the voice is genuinely
+       playing, the check re-arms and never cuts it off. */
+    noteLater(function voiceCheck(){
+      if(!noteActive||noteStage!=="voice") return;
+      if(!voiceNote.paused&&voiceNote.currentTime>0){
+        var d=(voiceNote.duration>0&&isFinite(voiceNote.duration))?voiceNote.duration:45;
+        noteLater(voiceCheck,Math.max(5000,(d-voiceNote.currentTime+15)*1000));
+        return;
+      }
+      showVideoNote();
+    },45000);
   });
 
   /* hearts wherever she taps */
