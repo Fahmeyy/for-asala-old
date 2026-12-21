@@ -1181,6 +1181,7 @@ html{scroll-snap-type:y proximity}
 .screen>.scene{flex:0 0 auto}
 #progress{height:4px;box-shadow:0 1px 6px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.18)}
 #muteBtn{transition:opacity .45s ease}
+#muteBtn.show{animation:muteIn .5s ease}
 </style>
 </head>
 <body class="locked">
@@ -2262,7 +2263,7 @@ html{scroll-snap-type:y proximity}
 
 <script>
 document.querySelectorAll('.screen').forEach(function(w){var s=w.querySelector(':scope > .scene');if(!s)return;var cs=getComputedStyle(s);if(cs.backgroundColor&&cs.backgroundColor!=='rgba(0, 0, 0, 0)')w.style.backgroundColor=cs.backgroundColor;if(cs.backgroundImage&&cs.backgroundImage!=='none')w.style.backgroundImage=cs.backgroundImage;});
-(function(){var b=document.getElementById('muteBtn');if(!b)return;var t;function show(){if(!b.classList.contains('show'))return;b.style.opacity='1';b.style.pointerEvents='auto';clearTimeout(t);t=setTimeout(function(){b.style.opacity='0';b.style.pointerEvents='none';},2600);}['pointerdown','scroll','touchstart'].forEach(function(ev){window.addEventListener(ev,show,{passive:true});});show();})();
+(function(){var b=document.getElementById('muteBtn');if(!b)return;var t;function show(){if(!b.classList.contains('show'))return;b.style.setProperty('opacity','1','important');b.style.pointerEvents='auto';clearTimeout(t);t=setTimeout(function(){b.style.setProperty('opacity','0','important');b.style.pointerEvents='none';},2600);}['pointerdown','scroll','touchstart'].forEach(function(ev){window.addEventListener(ev,show,{passive:true});});show();})();
 </script>
 </body>
 </html>
