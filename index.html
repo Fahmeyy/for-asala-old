@@ -1977,8 +1977,9 @@ button{min-height:2rem;font:inherit}
      she taps "tap to begin" again */
   function lockAtTeaser(){
     if(begun){ cancelReturnLock(); return; }
-    if(window.scrollY>2) return;
+    if(window.scrollY>2||document.body.scrollTop>2) return;
     cancelReturnLock();
+    document.body.scrollTop=0; document.documentElement.scrollTop=0;
     document.body.classList.add("locked");
     muteBtn.classList.add("show"); muteBtn.style.setProperty("opacity","1","important");
     var parts=teaser.querySelectorAll(".teaser-star,.teaser-title,.teaser-sub,.teaser-btn");
@@ -1995,7 +1996,7 @@ button{min-height:2rem;font:inherit}
     returnTimer=setTimeout(function(){
       returnTimer=null;
       if(begun){ cancelReturnLock(); return; }
-      window.scrollTo({top:0,behavior:"instant"});
+      window.scrollTo({top:0,behavior:"instant"}); document.body.scrollTop=0; document.documentElement.scrollTop=0;
       lockAtTeaser();
     },3500);
   }
