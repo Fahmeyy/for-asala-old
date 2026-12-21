@@ -1981,6 +1981,7 @@ button{min-height:2rem;font:inherit}
     cancelReturnLock();
     document.body.scrollTop=0; document.documentElement.scrollTop=0;
     document.body.classList.add("locked");
+    document.body.scrollTop=0; document.documentElement.scrollTop=0; window.scrollTo({top:0,behavior:"instant"});
     muteBtn.classList.add("show"); muteBtn.style.setProperty("opacity","1","important");
     var parts=teaser.querySelectorAll(".teaser-star,.teaser-title,.teaser-sub,.teaser-btn");
     parts.forEach(function(el){ el.style.animation="none"; });
