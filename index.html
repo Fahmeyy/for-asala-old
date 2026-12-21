@@ -1779,7 +1779,10 @@ button{min-height:2rem;font:inherit}
         onReady:function(){
           playerReady=true;
           player.setVolume(72);
-          if(wantPlay) player.playVideo();
+          /* never start playback here: mobile browsers only allow
+             sound from a real tap, and onReady is not one. The next
+             tap (envelope, song button, any touch) starts it. */
+          armGestureRetry();
         },
         onStateChange:function(e){
           if(e.data===YT.PlayerState.PLAYING) setPlayingUI(true);
@@ -1792,6 +1795,17 @@ button{min-height:2rem;font:inherit}
   function startMusic(){
     wantPlay=true;
     if(playerReady&&player) player.playVideo();
+    else armGestureRetry();
+  }
+  var gestureArmed=false;
+  function armGestureRetry(){
+    if(gestureArmed) return; gestureArmed=true;
+    function retry(){
+      if(wantPlay&&playerReady&&player&&!isPlaying) player.playVideo();
+      if(isPlaying){ document.removeEventListener("touchend",retry); document.removeEventListener("click",retry); gestureArmed=false; }
+    }
+    document.addEventListener("touchend",retry);
+    document.addEventListener("click",retry);
   }
   songBtn.addEventListener("click",function(){
     if(!playerReady){ startMusic(); return; }
