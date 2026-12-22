@@ -1421,13 +1421,13 @@ button{min-height:2rem;font:inherit}
       <circle class="ring-fill" id="noteRingFill" cx="50" cy="50" r="48.6"></circle>
     </svg>
     <div class="note-circle" id="noteCircle" role="button" aria-label="Pause or play the video note">
-      <video id="videoNote" playsinline webkit-playsinline preload="auto"></video>
+      <video id="videoNote" playsinline webkit-playsinline preload="none"></video>
       <button class="note-play" id="notePlayBtn" aria-label="Play the video note">
         <svg viewBox="0 0 24 24"><path d="M6 3.8v16.4c0 .9 1 1.5 1.8 1L21 13a1.2 1.2 0 0 0 0-2L7.8 2.8C7 2.3 6 2.9 6 3.8z"/></svg>
       </button>
     </div>
   </div>
-  <audio id="voiceNote" preload="auto"></audio>
+  <audio id="voiceNote" preload="none"></audio>
 </div>
 
 <script>
@@ -1815,14 +1815,21 @@ button{min-height:2rem;font:inherit}
   }
   function startMusic(){ playMusic(); }
   var gestureArmed=false;
+  function gestureRetry(){
+    if(wantPlay&&songAudio&&songAudio.paused) playMusic();
+    if(isPlaying) disarmGestureRetry();
+  }
   function armGestureRetry(){
     if(gestureArmed) return; gestureArmed=true;
-    function retry(){
-      if(wantPlay&&songAudio&&songAudio.paused) playMusic();
-      if(isPlaying){ document.removeEventListener("touchend",retry); document.removeEventListener("click",retry); gestureArmed=false; }
-    }
-    document.addEventListener("touchend",retry);
-    document.addEventListener("click",retry);
+    document.addEventListener("touchend",gestureRetry);
+    document.addEventListener("click",gestureRetry);
+  }
+  /* the finale's own tap must never be hijacked by a leftover retry */
+  function disarmGestureRetry(){
+    if(!gestureArmed) return;
+    document.removeEventListener("touchend",gestureRetry);
+    document.removeEventListener("click",gestureRetry);
+    gestureArmed=false;
   }
   songBtn.addEventListener("click",function(){
     if(isPlaying) pauseMusic();
@@ -1910,6 +1917,10 @@ button{min-height:2rem;font:inherit}
   document.getElementById("envelopeTap").addEventListener("click",function(){
     if(opened) return;
     opened=true;
+    /* this tap is the gesture that starts the song, and it is also
+       the earliest safe moment to fetch the two finale notes */
+    warmNotes();
+    startMusic();
     tapHint.style.display="none";
     var frame=page1.querySelector(".page-frame").getBoundingClientRect();
     burst(frame.left+frame.width*0.508,frame.top+frame.height*0.57,16);
@@ -2108,9 +2119,15 @@ button{min-height:2rem;font:inherit}
   var userPausedVideo=false;
   /* load both notes early (finale reached / button tapped) so the
      video is buffered and ready the moment the voice note ends */
+  /* warmed exactly once, well before the finale (the envelope tap
+     starts it), so the two notes are buffered by the time "open it
+     again" is tapped and no second load() can abort them */
+  var notesWarmed=false;
   function warmNotes(){
-    try{ if(voiceNote.readyState<3) voiceNote.load(); }catch(err){}
-    try{ if(videoNote.readyState<3) videoNote.load(); }catch(err){}
+    if(notesWarmed) return;
+    notesWarmed=true;
+    try{ voiceNote.preload="auto"; voiceNote.load(); }catch(err){}
+    try{ videoNote.preload="auto"; videoNote.load(); }catch(err){}
   }
   function noteLater(fn,ms){ noteTimers.push(setTimeout(fn,ms)); }
   function setRing(frac){
@@ -2233,6 +2250,7 @@ button{min-height:2rem;font:inherit}
     noteActive=true; noteStage="voice";
     /* the song steps aside; it resumes at "tap to begin" as before */
     pauseMusic();
+    disarmGestureRetry();
     userPausedVideo=false;
     warmNotes(); /* buffered and ready before the voice note ends */
     try{ voiceNote.currentTime=0; }catch(err){}
