@@ -1077,7 +1077,7 @@ button{min-height:2rem;font:inherit}
 #muteBtn.show{display:flex;animation:muteIn .5s ease both}
 @keyframes muteIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #muteBtn svg{width:24px;height:24px;fill:currentColor}
-#ytHolder{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0;pointer-events:none;overflow:hidden;z-index:-1}
+#songAudio{display:none}
 
 .tap-heart{
   position:fixed;z-index:95;pointer-events:none;color:var(--red-soft);
@@ -1179,7 +1179,7 @@ button{min-height:2rem;font:inherit}
 </head>
 <body class="locked">
 <div id="progress"></div>
-<div id="ytHolder"><div id="ytPlayer"></div></div>
+<audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
 
 <main>
   <section class="scene" id="teaser" aria-label="For Asalla — a small surprise, made with love. Tap to begin.">
@@ -1753,8 +1753,9 @@ button{min-height:2rem;font:inherit}
     }
   })();
 
-  /* music (YouTube) */
-  var player=null, playerReady=false, wantPlay=false, isPlaying=false, opened=false;
+  /* music (self-hosted MP3, fetched from the moment the page opens) */
+  var songAudio=document.getElementById("songAudio"),
+      playerReady=!!songAudio, wantPlay=false, isPlaying=false, opened=false;
   var muteBtn=document.getElementById("muteBtn"),
       soundOn=document.getElementById("soundOnIcon"),
       soundOff=document.getElementById("soundOffIcon"),
@@ -1762,72 +1763,63 @@ button{min-height:2rem;font:inherit}
       songBtn=document.getElementById("songTap"),
       songFill=document.getElementById("songFill"),
       songDot=document.getElementById("songDot");
-  /* the disc and the button icon follow the player's real state —
-     never the tap alone — so they can never claim the song is
+  /* the disc and the button icon follow the audio element's real
+     state — never the tap alone — so they can never claim the song is
      playing when it is not */
   function setPlayingUI(playing){
     isPlaying=playing;
     if(songScene) songScene.classList.toggle("playing",playing);
     if(songBtn) songBtn.setAttribute("aria-pressed",playing?"true":"false");
   }
-
-  window.onYouTubeIframeAPIReady=function(){
-    player=new YT.Player("ytPlayer",{
-      videoId:"MlThQTo6D8A",
-      playerVars:{autoplay:0,controls:0,loop:1,playlist:"MlThQTo6D8A",playsinline:1,rel:0},
-      events:{
-        onReady:function(){
-          playerReady=true;
-          player.setVolume(72);
-          /* never start playback here: mobile browsers only allow
-             sound from a real tap, and onReady is not one. The next
-             tap (envelope, song button, any touch) starts it. */
-          armGestureRetry();
-        },
-        onStateChange:function(e){
-          if(e.data===YT.PlayerState.PLAYING) setPlayingUI(true);
-          else if(e.data===YT.PlayerState.PAUSED||e.data===YT.PlayerState.ENDED) setPlayingUI(false);
-        }
-      }
-    });
-  };
-  var ytScript=document.createElement("script"); ytScript.src="https://www.youtube.com/iframe_api"; ytScript.async=true; document.head.appendChild(ytScript);
-  function startMusic(){
-    wantPlay=true;
-    if(playerReady&&player) player.playVideo();
-    else armGestureRetry();
+  if(songAudio){
+    songAudio.volume=0.72;
+    songAudio.addEventListener("playing",function(){ setPlayingUI(true); });
+    songAudio.addEventListener("pause",function(){ setPlayingUI(false); });
+    songAudio.addEventListener("ended",function(){ setPlayingUI(false); });
+    /* the whole file is already being fetched while the first page is
+       on screen; a tap that landed before it could start is retried
+       the moment the browser can play it */
+    songAudio.addEventListener("canplay",function(){ if(wantPlay&&songAudio.paused) playMusic(); });
   }
+  function playMusic(){
+    wantPlay=true;
+    if(!songAudio) return;
+    var p=songAudio.play();
+    if(p&&p.catch) p.catch(function(){ armGestureRetry(); });
+  }
+  function pauseMusic(){
+    wantPlay=false;
+    if(songAudio){ try{ songAudio.pause(); }catch(err){} }
+  }
+  function startMusic(){ playMusic(); }
   var gestureArmed=false;
   function armGestureRetry(){
     if(gestureArmed) return; gestureArmed=true;
     function retry(){
-      if(wantPlay&&playerReady&&player&&!isPlaying) player.playVideo();
+      if(wantPlay&&songAudio&&songAudio.paused) playMusic();
       if(isPlaying){ document.removeEventListener("touchend",retry); document.removeEventListener("click",retry); gestureArmed=false; }
     }
     document.addEventListener("touchend",retry);
     document.addEventListener("click",retry);
   }
   songBtn.addEventListener("click",function(){
-    if(!playerReady){ startMusic(); return; }
-    if(isPlaying){ wantPlay=false; player.pauseVideo(); }
+    if(isPlaying) pauseMusic();
     else startMusic();
   });
   /* the gold line tracks where the song actually is */
   setInterval(function(){
-    if(!playerReady||!player||!player.getDuration) return;
-    try{
-      var dur=player.getDuration(), cur=player.getCurrentTime();
-      if(dur>0){
-        var pct=Math.max(0,Math.min(100,(cur/dur)*100));
-        if(songFill) songFill.style.width=pct+"%";
-        if(songDot) songDot.style.left=pct+"%";
-      }
-    }catch(err){ /* player not quite ready yet */ }
+    if(!songAudio) return;
+    var dur=songAudio.duration;
+    if(dur>0&&isFinite(dur)){
+      var pct=Math.max(0,Math.min(100,(songAudio.currentTime/dur)*100));
+      if(songFill) songFill.style.width=pct+"%";
+      if(songDot) songDot.style.left=pct+"%";
+    }
   },500);
   muteBtn.addEventListener("click",function(){
-    if(!playerReady||!player) return;
-    if(player.isMuted()){ player.unMute(); soundOn.style.display="block"; soundOff.style.display="none"; }
-    else{ player.mute(); soundOn.style.display="none"; soundOff.style.display="block"; }
+    if(!songAudio) return;
+    if(songAudio.muted){ songAudio.muted=false; soundOn.style.display="block"; soundOff.style.display="none"; }
+    else{ songAudio.muted=true; soundOn.style.display="none"; soundOff.style.display="block"; }
   });
 
   /* the envelope: scroll stays locked here — she cannot scroll down
@@ -2218,8 +2210,7 @@ button{min-height:2rem;font:inherit}
     if(noteActive) return;
     noteActive=true; noteStage="voice";
     /* the song steps aside; it resumes at "tap to begin" as before */
-    wantPlay=false;
-    if(playerReady&&player){ try{ player.pauseVideo(); }catch(err){} }
+    pauseMusic();
     userPausedVideo=false;
     warmNotes(); /* buffered and ready before the voice note ends */
     try{ voiceNote.currentTime=0; }catch(err){}
