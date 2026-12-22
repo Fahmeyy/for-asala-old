@@ -1179,7 +1179,7 @@ button{min-height:2rem;font:inherit}
 </head>
 <body class="locked">
 <div id="progress"></div>
-<audio id="songAudio" src="song.mp3" preload="auto" loop></audio>
+<audio id="songAudio" preload="none" loop></audio>
 
 <main>
   <section class="scene" id="teaser" aria-label="For Asalla — a small surprise, made with love. Tap to begin.">
@@ -1195,9 +1195,9 @@ button{min-height:2rem;font:inherit}
 
   <section class="scene in bg-dark" id="page1" data-sparkle aria-label="Happy New Year — Open it">
     <div class="page-frame">
-      <img class="page-bg" src="assets/img-aad0e4dffe97.webp" alt="" aria-hidden="true" fetchpriority="high" decoding="async">
+      <img class="page-bg" src="assets/img-aad0e4dffe97.webp" alt="" aria-hidden="true" fetchpriority="high" loading="eager" decoding="async">
       <div class="envelope-wrap" aria-hidden="true">
-        <img src="assets/img-6e9323d0beb1.png" alt="" fetchpriority="high" decoding="async">
+        <img src="assets/img-6e9323d0beb1.png" alt="" fetchpriority="high" loading="eager" decoding="async">
       </div>
       <button class="tap" id="envelopeTap" aria-label="Open the envelope"></button>
       <p class="hint" id="tapHint">tap the envelope</p>
@@ -1206,7 +1206,7 @@ button{min-height:2rem;font:inherit}
 
   <section class="scene letter-scene" id="page2" data-sparkle aria-label="Happy New Year — his letter to Asala">
     <div class="letter-wrap">
-      <img class="letter-seal" src="assets/img-673e614b2e22.png" alt="" aria-hidden="true" decoding="async">
+      <img class="letter-seal" src="assets/img-673e614b2e22.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <article class="letter-paper">
         <h2 class="reveal">HAPPY NEW YEAR</h2>
         <p class="letter-body"><span class="sent dear">MY STAR,</span><span class="sent">I just wanted to take this day as a little reminder of how special you are to me.</span> <span class="sent">Nothing big had to happen for me to write this.</span> <span class="sent">I just wanted it somewhere in ink: some days I still can&rsquo;t believe I get to call you mine.</span> <span class="sent">You make ordinary days feel worth keeping, and having you in my life makes everything a little brighter.</span> <span class="sent">I&rsquo;m so grateful for all the moments we share, every laugh, every conversation, and every little memory we create together.</span> <span class="sent">The walks, the arm&rsquo;s length photos, the last few minutes before we have to go.</span> <span class="sent">I keep all of it.</span> <span class="sent">Nine years of knowing you, and my quiet hope is that I get the rest of them with you.</span> <span class="sent">You are the calm part of my life and the best part of it.</span> <span class="sent">Everything I used to look up for, I found sitting next to me.</span> <span class="sent">I hope we get to celebrate countless more special days together, make beautiful memories, and keep choosing each other every single day.</span> <span class="sent">You mean more to me than words could ever explain.</span> <span class="sent">I love you endlessly.</span> <span class="sent">Today, and on all the quiet days after.</span></p>
@@ -1220,17 +1220,17 @@ button{min-height:2rem;font:inherit}
 
   <section class="scene film-scene" id="page3" data-sparkle aria-label="Favorite person — a moving film strip of the two of them">
     <div class="page-frame">
-      <img class="page-bg" src="assets/img-4b8bfc1a4189.webp" alt="" aria-hidden="true" decoding="async">
+      <img class="page-bg" src="assets/img-4b8bfc1a4189.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <div class="film-window" role="img" aria-label="A film strip with four photos of Muhammed and Asala: holding hands, and three selfies together.">
         <div class="film-track">
-          <figure class="film-photo"><img src="assets/img-d33c0d198400.jpg" alt=""></figure>
-          <figure class="film-photo"><img src="assets/img-fdb6d9a0d6d4.jpg" alt=""></figure>
-          <figure class="film-photo"><img src="assets/img-171dde1aa202.jpg" alt=""></figure>
-          <figure class="film-photo"><img src="assets/img-5420012c3251.jpg" alt=""></figure>
-          <figure class="film-photo" aria-hidden="true"><img src="assets/img-d33c0d198400.jpg" alt=""></figure>
-          <figure class="film-photo" aria-hidden="true"><img src="assets/img-fdb6d9a0d6d4.jpg" alt=""></figure>
-          <figure class="film-photo" aria-hidden="true"><img src="assets/img-171dde1aa202.jpg" alt=""></figure>
-          <figure class="film-photo" aria-hidden="true"><img src="assets/img-5420012c3251.jpg" alt=""></figure>
+          <figure class="film-photo"><img src="assets/img-d33c0d198400.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo"><img src="assets/img-fdb6d9a0d6d4.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo"><img src="assets/img-171dde1aa202.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo"><img src="assets/img-5420012c3251.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo" aria-hidden="true"><img src="assets/img-d33c0d198400.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo" aria-hidden="true"><img src="assets/img-fdb6d9a0d6d4.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo" aria-hidden="true"><img src="assets/img-171dde1aa202.jpg" alt="" loading="lazy"></figure>
+          <figure class="film-photo" aria-hidden="true"><img src="assets/img-5420012c3251.jpg" alt="" loading="lazy"></figure>
         </div>
       </div>
       <img class="favorite-tag" src="assets/img-fe0da44cdf3d.png" alt="" aria-hidden="true" loading="lazy" decoding="async">
@@ -1245,15 +1245,15 @@ button{min-height:2rem;font:inherit}
     <div class="page-frame">
       <img class="page-bg" src="assets/img-b427f4c4b60a.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
       <figure class="polaroid p1"><div class="polaroid-card">
-        <img src="assets/img-84233d72b787.jpg" alt="The two of them pouting at the camera, his thumbs up." decoding="async">
+        <img src="assets/img-84233d72b787.jpg" alt="The two of them pouting at the camera, his thumbs up." loading="lazy" decoding="async">
         <figcaption>our pouts, my thumbs up</figcaption>
       </div></figure>
       <figure class="polaroid p2"><div class="polaroid-card">
-        <img src="assets/img-23dfada34795.jpg" alt="Both of them grinning on the street at night." decoding="async">
+        <img src="assets/img-23dfada34795.jpg" alt="Both of them grinning on the street at night." loading="lazy" decoding="async">
         <figcaption>both grinning, one street</figcaption>
       </div></figure>
       <figure class="polaroid p3"><div class="polaroid-card">
-        <img src="assets/img-659a0fcb8856.jpg" alt="Her real smile, his head resting against hers." decoding="async">
+        <img src="assets/img-659a0fcb8856.jpg" alt="Her real smile, his head resting against hers." loading="lazy" decoding="async">
         <figcaption>your real smile</figcaption>
       </div></figure>
       <span class="pol-heart h1" aria-hidden="true">&#9829;</span>
@@ -1274,7 +1274,7 @@ button{min-height:2rem;font:inherit}
       <p class="golden-kicker">GOLDEN HOUR</p>
       <div class="arch-wrap">
         <div class="arch">
-          <img src="assets/img-7fb16be32cdc.jpg" alt="The two of them in golden-hour light, her thumb up, both in sunglasses." decoding="async">
+          <img src="assets/img-7fb16be32cdc.jpg" alt="The two of them in golden-hour light, her thumb up, both in sunglasses." loading="lazy" decoding="async">
           <div class="golden-glow" aria-hidden="true"></div>
         </div>
         <div class="years-badge" aria-hidden="true">
@@ -1296,13 +1296,13 @@ button{min-height:2rem;font:inherit}
         <div class="lately-line" aria-hidden="true"><i>&#10022;</i><i>&#10022;</i></div>
         <figure class="lately-photo lp1">
           <div class="lately-frame"><div class="crop">
-            <img src="assets/img-cc1403e01140.jpg" alt="The two of them looking up at a blue sky full of clouds, pouting at the camera." decoding="async">
+            <img src="assets/img-cc1403e01140.jpg" alt="The two of them looking up at a blue sky full of clouds, pouting at the camera." loading="lazy" decoding="async">
           </div></div>
           <figcaption>looking up</figcaption>
         </figure>
         <figure class="lately-photo lp2">
           <div class="lately-frame"><div class="crop">
-            <img src="assets/img-f75d84c6aa75.jpg" alt="The two of them smiling together, her teal scarf over a light blue top." decoding="async">
+            <img src="assets/img-f75d84c6aa75.jpg" alt="The two of them smiling together, her teal scarf over a light blue top." loading="lazy" decoding="async">
           </div></div>
           <figcaption>smiling with you</figcaption>
         </figure>
@@ -1781,9 +1781,31 @@ button{min-height:2rem;font:inherit}
        the moment the browser can play it */
     songAudio.addEventListener("canplay",function(){ if(wantPlay&&songAudio.paused) playMusic(); });
   }
+  /* the song file is fetched only once the first page's images have
+     finished loading, so the audio never competes with what she is
+     looking at first; a tap that comes earlier still starts it at
+     once, the moment the browser can play it */
+  var SONG_SRC="song.mp3", songRequested=false;
+  function requestSong(){
+    if(!songAudio||songRequested) return;
+    songRequested=true;
+    songAudio.preload="auto";
+    songAudio.src=SONG_SRC;
+    try{ songAudio.load(); }catch(err){}
+  }
+  function scheduleSongFetch(){
+    function idle(){
+      if(window.requestIdleCallback) window.requestIdleCallback(requestSong,{timeout:2000});
+      else setTimeout(requestSong,600);
+    }
+    if(document.readyState==="complete") setTimeout(idle,300);
+    else window.addEventListener("load",function(){ setTimeout(idle,300); },{once:true});
+  }
+  scheduleSongFetch();
   function playMusic(){
     wantPlay=true;
     if(!songAudio) return;
+    requestSong();
     var p=songAudio.play();
     if(p&&p.catch) p.catch(function(){ armGestureRetry(); });
   }
