@@ -1097,7 +1097,7 @@ button{min-height:2rem;font:inherit}
   position:fixed;inset:0;z-index:96;display:none;
   align-items:center;justify-content:center;
   background:rgba(32,3,9,.62);
-  opacity:0;transition:opacity .7s ease;
+  opacity:0;transition:opacity .7s ease,background-color .9s ease;
   touch-action:none;overscroll-behavior:none;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
@@ -1177,6 +1177,8 @@ button{min-height:2rem;font:inherit}
 
 /* ===== DEMO ONLY — the finale preview additions. Nothing here touches
    the real site; this file lives in its own folder. ===== */
+#noteOverlay.video-on{background:rgba(26,2,7,.9)}
+#noteOverlay.end-on{background:rgba(20,1,5,.95)}
 #noteOverlay .demo-badge{
   position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);
   margin:0;text-align:center;font-family:"Amiri",serif;
@@ -2427,6 +2429,7 @@ button{min-height:2rem;font:inherit}
   var demoStage=null;
   try{ demoStage=new URLSearchParams(window.location.search).get("demo"); }catch(err){}
   if(demoStage){
+    try{ document.getElementById("finale").scrollIntoView({behavior:"auto"}); }catch(err){}
     noteActive=true; noteStage="voice";
     noteOverlay.classList.add("show");
     noteOverlay.setAttribute("aria-hidden","false");
