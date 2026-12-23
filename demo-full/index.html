@@ -1303,6 +1303,17 @@ button{min-height:2rem;font:inherit}
   margin:0;font-family:"Cormorant Garamond",serif;letter-spacing:.34em;
   font-size:clamp(11px,3vw,13px);color:var(--gold-light);opacity:.9;
 }
+/* the secondary button under the closing line: watch it all again
+   from the top (same palette as "هفكر", a clear 48px tap target) */
+.q-restart{
+  display:none;font-family:"Amiri",serif;direction:rtl;
+  font-size:clamp(16px,4.4vw,19px);padding:14px 40px;border-radius:999px;cursor:pointer;
+  border:1.5px solid rgba(201,164,92,.6);background:rgba(0,0,0,.2);color:var(--cream);
+  transition:transform .18s ease;
+}
+.q-restart.show{display:inline-block;animation:btFade .8s ease .2s both}
+.q-restart:active{transform:scale(.96)}
+.q-restart:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}
 .q-line{
   margin:0;font-family:"Amiri",serif;direction:rtl;
   font-size:clamp(23px,6.8vw,33px);line-height:1.7;color:var(--cream);
@@ -1370,6 +1381,7 @@ button{min-height:2rem;font:inherit}
   <div class="q-stage" id="qStage">
     <p class="q-kicker">2027</p>
     <h2 class="q-line" id="qLine">نكمل 2027 سوا؟</h2>
+    <button class="q-restart" id="qRestart" type="button">من الأول</button>
     <button class="q-yes" id="qYes" type="button">أكيد</button>
     <button class="q-no" id="qNo" type="button">هفكر</button>
     <p class="q-hint" id="qHint"></p>
@@ -2623,7 +2635,18 @@ button{min-height:2rem;font:inherit}
       qYes=document.getElementById("qYes"),
       qNo=document.getElementById("qNo"),
       qHint=document.getElementById("qHint"),
+      qLine=document.getElementById("qLine"),
+      qRestart=document.getElementById("qRestart"),
+      qKick=document.querySelector("#qStage .q-kicker"),
       qDone=false, qDodges=0, qResigned=false, qLastDodge=0;
+  /* the question exactly as it first appears, so "من الأول" can put
+     every piece of it back the way it was */
+  var qOrig={
+    lineCls:qLine?qLine.className:"", lineHTML:qLine?qLine.innerHTML:"",
+    yesCss:qYes?qYes.style.cssText:"", noCss:qNo?qNo.style.cssText:"",
+    hintCls:qHint?qHint.className:"", hintText:qHint?qHint.textContent:"",
+    kickText:qKick?qKick.textContent:""
+  };
 
   function showQuestion(){
     if(!qGate||qDone) return;
@@ -2698,6 +2721,8 @@ button{min-height:2rem;font:inherit}
         void line.offsetWidth;
         line.style.opacity="1";
       }
+      /* and the way back to the very start, under the closing line */
+      if(qRestart) qRestart.classList.add("show");
     },460);
   });
 
@@ -2724,6 +2749,76 @@ button{min-height:2rem;font:inherit}
     nyTick();
     nyTimer=setInterval(nyTick,250);
   })();
+
+  /* ---- "من الأول": back to the very start ------------------------
+     From the closing screen she can watch the whole thing again,
+     from the top. Everything is put back the way a fresh load has
+     it: the question in its first state, the notes cleared and
+     rewound, the song back at its first second and audible again,
+     the whole journey re-armed from the teaser (envelope, letter
+     reveals, the 9-years count, the road light, the finale's star
+     path), and the countdown gate back on top — where, past
+     midnight, it skips straight to the new-year moment as designed. */
+  function restartFromTop(){
+    /* 1. the question, exactly as it first appears */
+    qDone=false; qDodges=0; qResigned=false; qLastDodge=0;
+    if(qRestart) qRestart.classList.remove("show");
+    if(qLine){ qLine.className=qOrig.lineCls; qLine.innerHTML=qOrig.lineHTML; qLine.style.cssText=""; }
+    if(qKick) qKick.textContent=qOrig.kickText;
+    if(qYes){ qYes.style.cssText=qOrig.yesCss; qYes.style.display=""; }
+    if(qNo){ qNo.style.cssText=qOrig.noCss; qNo.style.display=""; qNo.style.opacity=""; qNo.style.pointerEvents=""; }
+    if(qHint){ qHint.className=qOrig.hintCls; qHint.textContent=qOrig.hintText; }
+    if(qGate){ qGate.classList.remove("in","show"); qGate.setAttribute("aria-hidden","true"); }
+
+    /* 2. the notes, cleared and rewound */
+    noteActive=false; noteStage="";
+    noteTimers.forEach(clearTimeout); noteTimers=[];
+    if(noteRaf){ cancelAnimationFrame(noteRaf); noteRaf=null; }
+    try{ voiceNote.pause(); }catch(err){}
+    try{ videoNote.pause(); }catch(err){}
+    try{ voiceNote.currentTime=0; }catch(err){}
+    try{ videoNote.currentTime=0; }catch(err){}
+    userPausedVideo=false;
+    noteOverlay.classList.remove("show","in","video-on","leaving");
+    noteOverlay.setAttribute("aria-hidden","true");
+    notePlayBtn.classList.remove("show");
+    setRing(0);
+
+    /* 3. the song, back to the top and audible again (the voice note
+       had faded it out and left it silent) */
+    songFading=false;
+    wantPlay=false;
+    disarmGestureRetry();
+    if(songAudio){
+      try{ songAudio.pause(); }catch(err){}
+      try{ songAudio.currentTime=0; }catch(err){}
+      try{ songAudio.volume=0.72; }catch(err){}
+      if(songFill) songFill.style.width="0%";
+      if(songDot) songDot.style.left="0%";
+    }
+
+    /* 4. the whole journey, re-armed from the teaser */
+    returnToTeaser();
+
+    /* 5. the very start: the countdown gate on top */
+    if(nyGate){
+      nyGate.style.display="";
+      nyGate.classList.remove("gone");
+      nyGate.classList.add("in");
+      nyMomentShown=false;
+      if(nyMoment) nyMoment.hidden=true;
+      if(nyCount) nyCount.hidden=false;
+      if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
+      var left=NY_TARGET-Date.now();
+      if(left<=0||left>400*86400000){ nyShowMoment(true); }
+      else{ nyTick(); nyTimer=setInterval(nyTick,250); }
+    }
+    document.body.classList.add("locked");
+    window.scrollTo({top:0,behavior:"instant"});
+    document.body.scrollTop=0; document.documentElement.scrollTop=0;
+    if(muteBtn) muteBtn.classList.remove("show");
+  }
+  if(qRestart) qRestart.addEventListener("click",restartFromTop);
 
   /* hearts wherever she taps */
   function burst(x,y,n){
