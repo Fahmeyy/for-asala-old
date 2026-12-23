@@ -1204,10 +1204,14 @@ button{min-height:2rem;font:inherit}
 .ny-name{
   margin:0 0 18px;white-space:nowrap;line-height:.98;
   font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
-  font-size:clamp(64px,22.5vw,132px);
+  font-size:clamp(64px,22vw,128px);
 }
-/* the name and its nickname share one brushed-gold gradient */
-.ny-word,.ny-star-word{
+#nyCount{padding:0 16px}
+/* "my star" — italic, forty percent of the name, on the name's own line,
+   in the same brushed gold */
+.ny-star-word{
+  font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:.4em;letter-spacing:.02em;margin-left:.02em;
   background-image:linear-gradient(100deg,
     #8a6a2e 0%,#c9a45c 16%,#f6e8c0 32%,#e9d29c 44%,
     #c9a45c 58%,#a8842f 78%,#c9a45c 100%);
@@ -1217,32 +1221,42 @@ button{min-height:2rem;font:inherit}
   animation:nySheen 9s ease-in-out infinite;
 }
 .ny-word{
-  display:inline-block;font-size:1em;line-height:.98;
-  animation:nySheen 9s ease-in-out infinite, nyBreathe 6s ease-in-out infinite;
+  position:relative;display:inline-block;font-size:1em;line-height:.98;
+  color:#d3ae68;
+  animation:nyBreathe 6s ease-in-out infinite;
   filter:drop-shadow(0 0 14px rgba(233,210,156,.16)) drop-shadow(0 6px 34px rgba(201,164,92,.13));
+}
+/* the brushed gold is painted by an overlay of the same word: the letters
+   carry their own transforms for the intro, and a clipped background on a
+   parent with transformed children paints in the wrong place */
+.ny-word::after{
+  content:"Asalla";position:absolute;left:0;top:0;pointer-events:none;
+  background-image:linear-gradient(100deg,
+    #8a6a2e 0%,#c9a45c 16%,#f6e8c0 32%,#e9d29c 44%,
+    #c9a45c 58%,#a8842f 78%,#c9a45c 100%);
+  background-size:230% 100%;background-position:120% 50%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  opacity:0;
+  animation:nySheen 9s ease-in-out infinite, nyVeil .8s ease 1.55s forwards;
 }
 .ny-l{display:inline-block}
 /* the letters rise one by one the first time the countdown appears, then
    stay put */
 #nyGate.in .ny-l{animation:nyLetterIn .9s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.35s + var(--i) * 45ms)}
 @keyframes nyLetterIn{from{opacity:0;transform:translateY(.34em)}to{opacity:1;transform:none}}
+@keyframes nyVeil{to{opacity:1}}
 @keyframes nySheen{
   0%{background-position:120% 50%}
   42%{background-position:-20% 50%}
   100%{background-position:-20% 50%}
 }
 @keyframes nyBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-/* "my star" — italic, a little over forty percent of the name, on the
-   name's own line */
-.ny-star-word{
-  font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
-  font-size:.42em;letter-spacing:.02em;margin-left:.02em;
-}
 /* the little star that closes the line, breathing on the same nine-second
    rhythm as the star field */
 .ny-name-star{
   display:inline-block;margin-left:.16em;vertical-align:.08em;
-  font-size:.26em;color:var(--gold-light);
+  font-size:.22em;color:var(--gold-light);
   animation:nyNameStar 9s ease-in-out infinite;
 }
 @keyframes nyNameStar{
@@ -1252,6 +1266,7 @@ button{min-height:2rem;font:inherit}
 /* anyone who has asked their device for less motion gets the name still */
 @media (prefers-reduced-motion: reduce){
   .ny-word,.ny-star-word,.ny-name-star,#nyGate.in .ny-l{animation:none!important}
+  .ny-word::after{animation:none!important;opacity:1!important}
   .ny-l{opacity:1!important;transform:none!important}
 }
 /* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
