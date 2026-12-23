@@ -1198,15 +1198,9 @@ button{min-height:2rem;font:inherit}
 .ny-stage{position:relative;z-index:2;width:100%;max-width:560px;padding:0 24px}
 .ny-stage[hidden]{display:none}
 .ny-kicker{
-  margin:0 0 8px;font-family:"Cormorant Garamond",serif;
+  margin:0 0 6px;font-family:"Cormorant Garamond",serif;
   letter-spacing:.3em;font-size:clamp(13px,3.6vw,15px);color:var(--gold-light);opacity:.95;
 }
-.ny-name{
-  margin:0 0 18px;white-space:nowrap;line-height:.98;
-  font-family:"Marcellus","Cormorant Garamond",Georgia,serif;font-weight:400;
-  font-size:clamp(48px,16.4vw,100px);
-}
-#nyCount{padding:0 16px}
 :root{
   --nyGold:linear-gradient(100deg,
     #8a6a2e 0%,#c9a45c 16%,#f6e8c0 32%,#e9d29c 44%,
@@ -1218,42 +1212,30 @@ button{min-height:2rem;font:inherit}
     #8a6a2e 0%,#d4b06a 14%,#fff4d6 30%,#f0dba6 42%,
     #c9a45c 56%,#a8842f 78%,#c9a45c 100%)}
 }
-/* "my star" — italic, forty-two percent of the name, on the name's own
-   line, in the same brushed gold */
-.ny-star-word{
-  font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
-  font-size:.42em;letter-spacing:.02em;margin-left:.02em;
-  background-image:var(--nyGold);
-  background-size:230% 100%;background-position:120% 50%;
-  -webkit-background-clip:text;background-clip:text;
-  color:transparent;-webkit-text-fill-color:transparent;
-  animation:nySheen 9s ease-in-out infinite;
-}
-.ny-word{
-  position:relative;display:inline-block;font-size:1em;line-height:.98;
+/* the greeting is the title now: two lines, brushed gold, its letters
+   arriving one by one, a slow sheen and a light breath */
+.ny-title{
+  position:relative;margin:0 0 16px;padding-left:.16em;text-align:center;
+  font-family:"Marcellus","Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:clamp(30px,9vw,58px);letter-spacing:.16em;line-height:1.1;
   color:#d3ae68;
   animation:nyBreathe 6s ease-in-out infinite;
-  filter:drop-shadow(0 0 14px rgba(233,210,156,.16)) drop-shadow(0 6px 34px rgba(201,164,92,.13));
 }
-/* the brushed gold is painted by an overlay of the same word: the letters
-   carry their own transforms for the intro, and a clipped background on a
-   parent with transformed children paints in the wrong place */
-.ny-word::after{
-  content:"Asalla";position:absolute;left:0;top:0;pointer-events:none;
-  background-image:var(--nyGold);
-  background-size:230% 100%;background-position:120% 50%;
+/* the gold is painted by an overlay of the same words: the letters carry
+   their own transforms for the intro, and a clipped background on a parent
+   with animated children paints in the wrong place */
+.ny-title::after{
+  content:"HAPPY\A NEW YEAR";white-space:pre;position:absolute;left:0;right:0;top:0;
+  background-image:var(--nyGold);background-size:230% 100%;background-position:120% 50%;
   -webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;
   opacity:0;
-  animation:nySheen 9s ease-in-out infinite, nyVeil .7s ease 1.5s forwards;
+  animation:nySheen 9s ease-in-out infinite, nyVeil .7s ease 1.4s forwards;
 }
-.ny-l{display:inline-block}
-/* the nickname and its star follow the name in */
-.ny-tail{display:inline-block;opacity:0;animation:nyVeil .7s ease 1.65s forwards}
-/* the letters rise one by one the first time the countdown appears, then
-   stay put */
-#nyGate.in .ny-l{animation:nyLetterIn .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.7s + var(--i) * 57ms)}
-@keyframes nyLetterIn{from{opacity:0;transform:translateY(.22em)}to{opacity:1;transform:none}}
+.ny-tline{display:block}
+.ny-tl{display:inline-block}
+#nyGate.in .ny-tl{animation:nyLetterIn .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.7s + var(--i) * 57ms)}
+@keyframes nyLetterIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @keyframes nyVeil{to{opacity:1}}
 @keyframes nySheen{
   0%{background-position:120% 50%}
@@ -1261,25 +1243,34 @@ button{min-height:2rem;font:inherit}
   100%{background-position:-20% 50%}
 }
 @keyframes nyBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.012)}}
-/* the little star that closes the line, breathing on the same nine-second
-   rhythm as the star field */
-.ny-name-star{
-  display:inline-block;margin-left:.16em;vertical-align:.08em;
-  font-size:.22em;color:var(--gold-light);
+/* the name is a signature now: a short gold rule, then the line in a soft
+   italic, the star tucked against the end */
+.ny-sig{display:flex;flex-direction:column;align-items:center;gap:7px;margin:0 0 20px;
+  opacity:0;animation:nyVeil .8s ease 1.75s forwards}
+.ny-sig-rule{display:block;width:46px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(201,164,92,.8),transparent)}
+.ny-sig-text{
+  font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(16px,4.6vw,19px);letter-spacing:.02em;line-height:1.2;
+  color:rgba(233,210,156,.92);
+}
+.ny-sig-star{
+  display:inline-block;margin-left:.4em;vertical-align:.06em;
+  font-size:.62em;font-style:normal;color:var(--gold-light);
   animation:nyNameStar 9s ease-in-out infinite;
 }
 @keyframes nyNameStar{
-  0%,100%{opacity:.34;transform:scale(.86)}
+  0%,100%{opacity:.4;transform:scale(.88)}
   50%{opacity:1;transform:scale(1.06)}
 }
-/* anyone who has asked their device for less motion still gets the name to
+/* anyone who has asked their device for less motion still gets the page to
    arrive — a plain fade, no travel, no breathing, and a slower sheen */
 @media (prefers-reduced-motion: reduce){
-  .ny-word{animation:none!important}
-  .ny-name-star{animation:none!important}
-  #nyGate.in .ny-l{animation:nyFadeIn .7s ease both;animation-delay:calc(.35s + var(--i) * 45ms)}
-  .ny-tail{animation:nyFadeIn .7s ease 1.25s both}
-  .ny-word::after{animation:nySheen 14s ease-in-out infinite, nyVeil .7s ease 1.4s forwards}
+  .ny-title{animation:none!important}
+  .ny-sig-star{animation:none!important}
+  #nyGate.in .ny-tl{animation:nyFadeIn .7s ease both;animation-delay:calc(.35s + var(--i) * 45ms)}
+  .ny-sig{animation:nyFadeIn .7s ease 1.2s both}
+  .ny-title::after{animation:nySheen 14s ease-in-out infinite, nyVeil .7s ease 1.3s forwards}
 }
 @keyframes nyFadeIn{from{opacity:0}to{opacity:1}}
 /* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
@@ -1437,8 +1428,8 @@ button{min-height:2rem;font:inherit}
 <div id="nyGate" aria-label="Countdown to the new year">
   <canvas id="nyFw" aria-hidden="true"></canvas>
   <div class="ny-stage" id="nyCount">
-    <p class="ny-kicker">HAPPY NEW YEAR</p>
-    <h2 class="ny-name"><span class="ny-word"><span class="ny-l" style="--i:0">A</span><span class="ny-l" style="--i:1">s</span><span class="ny-l" style="--i:2">a</span><span class="ny-l" style="--i:3">l</span><span class="ny-l" style="--i:4">l</span><span class="ny-l" style="--i:5">a</span></span><span class="ny-tail"><span class="ny-star-word">, my star</span><span class="ny-name-star" aria-hidden="true">&#10022;</span></span></h2>
+    <h2 class="ny-title" aria-label="Happy New Year"><span class="ny-tline"><span class="ny-tl" style="--i:0">H</span><span class="ny-tl" style="--i:1">A</span><span class="ny-tl" style="--i:2">P</span><span class="ny-tl" style="--i:3">P</span><span class="ny-tl" style="--i:4">Y</span></span><span class="ny-tline"><span class="ny-tl" style="--i:5">N</span><span class="ny-tl" style="--i:6">E</span><span class="ny-tl" style="--i:7">W</span> <span class="ny-tl" style="--i:8">Y</span><span class="ny-tl" style="--i:9">E</span><span class="ny-tl" style="--i:10">A</span><span class="ny-tl" style="--i:11">R</span></span></h2>
+    <div class="ny-sig"><span class="ny-sig-rule" aria-hidden="true"></span><span class="ny-sig-text">Asalla, my star<span class="ny-sig-star" aria-hidden="true">&#10022;</span></span></div>
     <p class="ny-line" id="nyLine">فاضل 8 أيام.. مستنيكي أول السنة متتأخريش</p>
     <div class="ny-clock">
       <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
