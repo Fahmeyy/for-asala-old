@@ -1195,23 +1195,53 @@ button{min-height:2rem;font:inherit}
    breath instead of the new-year moment's quick twinkle */
 .ny-stars.soft span{animation:nyTwinkleSoft 9s ease-in-out infinite}
 @keyframes nyTwinkleSoft{0%,100%{opacity:.06;transform:scale(.78)}50%{opacity:.5;transform:scale(1.08)}}
-.ny-stage{position:relative;z-index:2;width:100%;max-width:560px;padding:0 24px}
+.ny-stage{position:relative;z-index:2;width:100%;max-width:680px;padding:0 24px}
 .ny-stage[hidden]{display:none}
 .ny-kicker{
-  margin:0 0 12px;font-family:"Cormorant Garamond",serif;
-  letter-spacing:.34em;font-size:clamp(11px,3vw,13px);color:var(--gold-light);opacity:.92;
+  margin:0 0 6px;font-family:"Cormorant Garamond",serif;
+  letter-spacing:.34em;font-size:clamp(9.5px,2.5vw,11px);color:var(--gold-light);opacity:.78;
 }
 .ny-name{
-  /* the same face and the same cream as every other line on the page —
-     only the size sets the name apart */
-  margin:0 0 18px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
-  font-size:clamp(32px,10.4vw,58px);color:var(--cream);white-space:nowrap;
+  margin:0;white-space:nowrap;line-height:.98;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
 }
-/* "my star" stays on the name's line, italic in the same family and the
-   same colour */
+/* the name is the hero: brushed gold, a slow sheen crossing it, and a
+   whisper of gold light behind it. Nothing else on the page is gold. */
+.ny-word{
+  display:inline-block;
+  font-size:clamp(62px,24vw,158px);line-height:.98;
+  background-image:linear-gradient(100deg,
+    #8a6a2e 0%,#c9a45c 16%,#f6e8c0 32%,#e9d29c 44%,
+    #c9a45c 58%,#a8842f 78%,#c9a45c 100%);
+  background-size:230% 100%;background-position:120% 50%;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  animation:nySheen 11s ease-in-out infinite;
+  filter:drop-shadow(0 0 14px rgba(233,210,156,.16)) drop-shadow(0 6px 34px rgba(201,164,92,.13));
+}
+@keyframes nySheen{
+  0%{background-position:120% 50%}
+  42%{background-position:-20% 50%}
+  100%{background-position:-20% 50%}
+}
+/* the little star that sits against the name's last letter, breathing on
+   the same nine-second rhythm as the star field */
+.ny-name-star{
+  display:inline-block;margin-left:.05em;vertical-align:.2em;
+  font-size:.3em;color:var(--gold-light);
+  animation:nyNameStar 9s ease-in-out infinite;
+}
+@keyframes nyNameStar{
+  0%,100%{opacity:.34;transform:scale(.86)}
+  50%{opacity:1;transform:scale(1.06)}
+}
+/* "my star" — italic, softer and much smaller, on its own line so the name
+   stays the first thing the eye lands on */
 .ny-star-word{
-  font-family:inherit;font-style:italic;font-weight:500;
-  font-size:1em;color:inherit;margin-left:.04em;
+  display:block;margin:.16em 0 18px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;
+  font-size:clamp(15px,4.4vw,21px);letter-spacing:.02em;line-height:1.2;
+  color:rgba(245,236,219,.74);
 }
 /* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
    size: in Amiri the medial haa and the ain flatten into the baseline and
@@ -1369,7 +1399,8 @@ button{min-height:2rem;font:inherit}
   <canvas id="nyFw" aria-hidden="true"></canvas>
   <div class="ny-stage" id="nyCount">
     <p class="ny-kicker">HAPPY NEW YEAR</p>
-    <h2 class="ny-name">Asalla<span class="ny-star-word">, my star</span></h2>
+    <h2 class="ny-name"><span class="ny-word">Asalla</span><span class="ny-name-star" aria-hidden="true">&#10022;</span></h2>
+    <p class="ny-star-word">my star</p>
     <p class="ny-line" id="nyLine">فاضل 8 أيام.. مستنيكي أول السنة متتأخريش</p>
     <div class="ny-clock">
       <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
