@@ -1311,10 +1311,27 @@ button{min-height:2rem;font:inherit}
   font-size:clamp(17px,5vw,22px);line-height:1.8;color:var(--cream);
 }
 .ny-open{
+  position:relative;
   font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(16px,4.6vw,19px);
   padding:14px 36px;border-radius:999px;border:1.5px solid var(--gold);color:#480e1c;cursor:pointer;
   background:linear-gradient(180deg,#e9d29c 0%,#c9a45c 100%);
   box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28);
+  animation:nyOpenGlow 3.4s ease-in-out infinite;
+}
+/* the soft glow that invites the tap: a breathing halo on the button and
+   one slow ring opening out of it and fading. Slow, quiet, no strobing. */
+.ny-open::after{
+  content:"";position:absolute;inset:-7px;border-radius:999px;
+  border:1px solid rgba(233,210,156,.5);pointer-events:none;
+  animation:nyOpenHalo 3.4s cubic-bezier(.25,.6,.3,1) infinite;
+}
+@keyframes nyOpenGlow{
+  0%,100%{box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28),0 0 14px rgba(233,210,156,.20)}
+  50%{box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28),0 0 34px rgba(233,210,156,.55)}
+}
+@keyframes nyOpenHalo{
+  0%{opacity:.6;transform:scale(.96)}
+  70%,100%{opacity:0;transform:scale(1.16)}
 }
 .ny-open:active{transform:scale(.96)}
 .ny-open:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}
@@ -1444,7 +1461,7 @@ button{min-height:2rem;font:inherit}
   <div class="ny-stage" id="nyMoment" hidden>
     <p class="ny-kicker">01.01.2027</p>
     <h2 class="ny-big">Happy New Year</h2>
-    <p class="ny-hello">كل سنة وانتي معايا يا أصالة</p>
+    <p class="ny-hello">كل سنة وانتي معايا دايمًا يا بطوطي</p>
     <button class="ny-open" id="nyOpen" type="button">افتحيها</button>
   </div>
 </div>
@@ -2641,9 +2658,17 @@ button{min-height:2rem;font:inherit}
 
   function nyPad(n){ return (n<10?"0":"")+n; }
 
+  /* ambient fireworks for the new-year moment: gentle bursts from
+     different places every few seconds, each one a soft bloom with slow
+     drifting sparks, so they never compete with the words or the button.
+     Tapping "افتحيها" calms them down further and lets the button and
+     the next step take the focus. */
+  var nyFwCalm=false, nyFwRunning=false;
   function nyFireworks(){
     if(!nyFw||!nyFw.getContext) return;
+    if(nyFwRunning) return;
     var ctx=nyFw.getContext("2d"); if(!ctx) return;
+    nyFwRunning=true;
     var dpr=Math.min(window.devicePixelRatio||1,2);
     function size(){
       nyFw.width=Math.floor((nyFw.clientWidth||window.innerWidth)*dpr);
@@ -2651,34 +2676,66 @@ button{min-height:2rem;font:inherit}
     }
     size();
     window.addEventListener("resize",size,{passive:true});
-    var parts=[], t0=performance.now(), lastBurst=-1, bursts=0;
+    var parts=[], flashes=[], t0=performance.now(), lastBurst=-99, nextGap=0.7;
     var colors=["#e9d29c","#f5ecdb","#c9a45c","#ffd9a0","#fff4d6"];
     function burst(x,y){
-      var n=40+Math.floor(Math.random()*18), col=colors[Math.floor(Math.random()*colors.length)];
+      var calm=nyFwCalm;
+      var n=calm?(15+Math.floor(Math.random()*7)):(26+Math.floor(Math.random()*12)),
+          col=colors[Math.floor(Math.random()*colors.length)];
+      flashes.push({x:x,y:y,r:(26+Math.random()*16)*dpr,life:1,
+                    dec:calm?0.016:0.013,col:col});
       for(var i=0;i<n;i++){
-        var a=Math.PI*2*i/n+Math.random()*0.18, sp=(1.7+Math.random()*2.6)*dpr;
+        var a=Math.PI*2*i/n+Math.random()*0.22,
+            sp=(0.85+Math.random()*1.5)*dpr*(calm?0.85:1);
         parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,
-                    col:col,r:(1.3+Math.random()*1.6)*dpr});
+                    col:col,r:(1.2+Math.random()*1.5)*dpr,
+                    dec:calm?(0.0050+Math.random()*0.002):(0.0066+Math.random()*0.0026)});
       }
     }
     function frame(now){
       var el=(now-t0)/1000;
       ctx.clearRect(0,0,nyFw.width,nyFw.height);
-      if(bursts<8&&el-lastBurst>0.5){
-        lastBurst=el; bursts++;
-        burst((0.12+Math.random()*0.76)*nyFw.width,(0.09+Math.random()*0.29)*nyFw.height);
+      if(el-lastBurst>nextGap){
+        lastBurst=el;
+        nextGap=nyFwCalm?(5.2+Math.random()*2.6):(2.9+Math.random()*1.7);
+        /* keep the middle of the screen for the words and the button:
+           most bursts come from the sides, a few low and centred */
+        var bx=Math.random(), by;
+        if(Math.random()<0.3){ bx=0.3+Math.random()*0.4; by=0.42+Math.random()*0.22; }
+        else{ bx=bx<0.5?(0.05+Math.random()*0.3):(0.65+Math.random()*0.3); by=0.09+Math.random()*0.42; }
+        burst(bx*nyFw.width,by*nyFw.height);
+      }
+      /* the soft bloom where a burst opened */
+      for(var j=flashes.length-1;j>=0;j--){
+        var f=flashes[j];
+        f.life-=f.dec;
+        if(f.life<=0){ flashes.splice(j,1); continue; }
+        var rr=f.r*(1.35-f.life*0.35);
+        var g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,rr);
+        g.addColorStop(0,"rgba(255,244,214,"+(f.life*0.34*(nyFwCalm?0.6:1)).toFixed(3)+")");
+        g.addColorStop(0.55,"rgba(233,210,156,"+(f.life*0.13*(nyFwCalm?0.6:1)).toFixed(3)+")");
+        g.addColorStop(1,"rgba(233,210,156,0)");
+        ctx.fillStyle=g;
+        ctx.beginPath(); ctx.arc(f.x,f.y,rr,0,6.2832); ctx.fill();
       }
       for(var i=parts.length-1;i>=0;i--){
         var p=parts[i];
-        p.vy+=0.03*dpr; p.x+=p.vx; p.y+=p.vy; p.vx*=0.992; p.vy*=0.992; p.life-=0.011;
+        p.vy+=0.013*dpr; p.x+=p.vx; p.y+=p.vy; p.vx*=0.994; p.vy*=0.994;
+        p.life-=p.dec;
         if(p.life<=0){ parts.splice(i,1); continue; }
-        ctx.globalAlpha=Math.max(0,p.life);
+        var al=Math.max(0,p.life)*(nyFwCalm?0.34:0.56);
+        /* a faint wide copy under each spark reads as a glow, not a dot */
+        ctx.globalAlpha=al*0.3;
         ctx.fillStyle=p.col;
+        ctx.beginPath(); ctx.arc(p.x,p.y,p.r*2.1,0,6.2832); ctx.fill();
+        ctx.globalAlpha=al;
         ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.2832); ctx.fill();
       }
       ctx.globalAlpha=1;
-      if(el<10||parts.length) requestAnimationFrame(frame);
-      else ctx.clearRect(0,0,nyFw.width,nyFw.height);
+      /* it keeps going as long as the moment is on screen, and lets go
+         once the gate is closed */
+      if(nyGate&&nyGate.style.display!=="none"){ requestAnimationFrame(frame); }
+      else{ ctx.clearRect(0,0,nyFw.width,nyFw.height); nyFwRunning=false; }
     }
     requestAnimationFrame(frame);
   }
@@ -2732,6 +2789,7 @@ button{min-height:2rem;font:inherit}
 
   function nyOpen(){
     if(!nyGate) return;
+    nyFwCalm=true;
     nyGate.classList.add("gone");
     setTimeout(function(){ nyGate.style.display="none"; },950);
     /* exactly what "tap to begin" does — the envelope arrives as it is */
@@ -2917,6 +2975,7 @@ button{min-height:2rem;font:inherit}
       nyGate.classList.remove("gone");
       nyGate.classList.add("in");
       nyMomentShown=false;
+      nyFwCalm=false;
       if(nyMoment) nyMoment.hidden=true;
       if(nyCount) nyCount.hidden=false;
       if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
