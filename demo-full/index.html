@@ -2632,6 +2632,26 @@ button{min-height:2rem;font:inherit}
     if(withFireworks!==false) nyFireworks();
   }
 
+  /* Arabic number agreement for the waiting line:
+     days  1 -> يوم, 2 -> يومين, 3-10 -> N أيام, 11+ -> N يوم
+     hours 1 -> ساعة, 2 -> ساعتين, 3-10 -> N ساعات, 11+ -> N ساعة */
+  function nyLineFor(left){
+    var tail, n;
+    if(left<86400000){
+      tail=".. مستنيكي آخر السنة متتأخريش";
+      n=Math.floor(left/3600000);
+      if(n<1) return "فاضل أقل من ساعة"+tail;
+      if(n===1) return "فاضل ساعة"+tail;
+      if(n===2) return "فاضل ساعتين"+tail;
+      return "فاضل "+n+" "+(n<=10?"ساعات":"ساعة")+tail;
+    }
+    tail=".. مستنيكي أول السنة متتأخريش";
+    n=Math.floor(left/86400000);
+    if(n===1) return "فاضل يوم"+tail;
+    if(n===2) return "فاضل يومين"+tail;
+    return "فاضل "+n+" "+(n<=10?"أيام":"يوم")+tail;
+  }
+
   function nyTick(){
     var left=NY_TARGET-Date.now();
     if(left<=0){ nyShowMoment(); return; }
@@ -2641,10 +2661,9 @@ button{min-height:2rem;font:inherit}
     if(nyNums.m) nyNums.m.textContent=nyPad(Math.floor(t%3600/60));
     if(nyNums.s) nyNums.s.textContent=nyPad(t%60);
     /* the waiting line follows the time left: whole days while a day or
-       more remains, whole hours (dropping every hour) on the last day */
-    var txt=left<86400000
-      ? "فاضل "+Math.floor(left/3600000)+" ساعة.. مستنيكي آخر السنة متتأخريش"
-      : "فاضل "+Math.floor(left/86400000)+" أيام.. مستنيكي أول السنة متتأخريش";
+       more remains, whole hours (dropping every hour) on the last day,
+       with the number in the Arabic form that fits it */
+    var txt=nyLineFor(left);
     if(nyLine&&txt!==nyLineText){ nyLineText=txt; nyLine.textContent=txt; }
   }
 
