@@ -2389,28 +2389,31 @@ button{min-height:2rem;font:inherit}
       }
     });
   }
-  /* safety net: if neither 'ended' nor 'error' ever fires (blocked
-     autoplay she never taps, a stalled stream), the sequence still
-     moves on to the teaser after the video's duration + 3s. While
-     the video is genuinely playing — or paused by her own tap —
-     the check simply re-arms instead of cutting her off. */
+  /* safety net, phone-proof: the video phase always ends. If the
+     clip plays, 'ended' (or the soft deadline just past its own
+     length) moves on; if it stalls or never starts, the soft
+     deadline still moves on; and if she paused it herself, the hard
+     ceiling does. Nothing can sit on this screen forever. */
   function armVideoSafety(){
-    var dur=(videoNote.duration>0&&isFinite(videoNote.duration))?videoNote.duration:6;
+    var dur=(videoNote.duration>0&&isFinite(videoNote.duration))?videoNote.duration:10;
+    var start=Date.now();
+    var soft=dur*1000+3000;   /* just past the clip's own end */
+    var hard=soft+15000;      /* absolute ceiling, even if she paused it */
     noteLater(function check(){
       if(!noteActive||noteStage!=="video") return;
       if(videoNote.ended) return;
-      var d=(videoNote.duration>0&&isFinite(videoNote.duration))?videoNote.duration:dur;
-      if(!videoNote.paused){
-        noteLater(check,Math.max(1000,(d-videoNote.currentTime+3)*1000));
-        return;
-      }
-      if(userPausedVideo){ noteLater(check,2000); return; }
-      finishNotes();
-    },(dur+3)*1000);
+      var el=Date.now()-start;
+      if(el>=hard){ finishNotes(); return; }
+      if(el>=soft&&!userPausedVideo){ finishNotes(); return; }
+      noteLater(check,1500);
+    },1500);
   }
   function showVideoNote(){
     if(!noteActive||noteStage!=="voice") return;
     noteStage="video";
+    /* if the voice note was cut short by a watchdog, stop it talking
+       over the video note */
+    try{ if(!voiceNote.paused) voiceNote.pause(); }catch(err){}
     userPausedVideo=false;
     setRing(0);
     noteOverlay.classList.add("video-on"); /* caption fades, circle scales in */
@@ -2491,19 +2494,25 @@ button{min-height:2rem;font:inherit}
       /* playback refused despite the tap: move on to the video note */
       noteLater(showVideoNote,600);
     });
-    /* stall safety: if the voice file hangs while loading (no
-       'ended', no 'error', no progress), move on to the video note
-       instead of freezing the journey. While the voice is genuinely
-       playing, the check re-arms and never cuts it off. */
+    /* no dead end on any phone: if the voice file never actually
+       starts (autoplay refused, a stalled download, a media error
+       the browser never reports), the journey still moves on — the
+       first check lands at 3s. While the voice genuinely plays the
+       check re-arms every 3s and lets it run to its own end, and a
+       voice that freezes mid-way (no 'ended', no 'error', no
+       progress) is moved on after three still checks. */
+    var voiceLastCt=-1, voiceStuck=0;
     noteLater(function voiceCheck(){
       if(!noteActive||noteStage!=="voice") return;
-      if(!voiceNote.paused&&voiceNote.currentTime>0){
-        var d=(voiceNote.duration>0&&isFinite(voiceNote.duration))?voiceNote.duration:45;
-        noteLater(voiceCheck,Math.max(5000,(d-voiceNote.currentTime+15)*1000));
-        return;
-      }
-      showVideoNote();
-    },45000);
+      var d=(voiceNote.duration>0&&isFinite(voiceNote.duration))?voiceNote.duration:0,
+          ct=voiceNote.currentTime;
+      if(voiceNote.paused||ct<0.25){ showVideoNote(); return; } /* never started */
+      if(d&&ct>=d-0.35){ showVideoNote(); return; }             /* at its end */
+      if(ct-voiceLastCt<0.15){ voiceStuck++; if(voiceStuck>=3){ showVideoNote(); return; } }
+      else voiceStuck=0;
+      voiceLastCt=ct;
+      noteLater(voiceCheck,3000);
+    },3000);
   }
   document.getElementById("againBtn").addEventListener("click",startNotes);
 
