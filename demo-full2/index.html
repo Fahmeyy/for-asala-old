@@ -176,7 +176,7 @@ button{min-height:2rem;font:inherit}
   color:rgba(233,210,156,.84);text-shadow:0 1px 6px rgba(0,0,0,.4);
   transition:opacity .5s ease;
 }
-#page1.opening .p3-mask,#page1.opening .p3-line,
+#page1.opening .p3-line,
 #page1.opening .p3-title,#page1.opening .p3-date{opacity:0}
 .p3-halo{
   position:absolute;left:50.1%;top:64.1%;width:26%;aspect-ratio:1;
@@ -2584,6 +2584,19 @@ button{min-height:2rem;font:inherit}
     if(p10) p10.classList.remove("arrived");
     if(finale) finale.classList.remove("play");
     restoreEnvelope();
+    if(nyGateFlow){
+      /* this flow never had the teaser: restart on the envelope itself,
+         sealed and locked until it is tapped again */
+      begun=true;
+      journeyReleased=false;
+      teaserSealed=true;
+      teaser.style.display="none";
+      window.scrollTo({top:0,behavior:"instant"});
+      document.body.scrollTop=0; document.documentElement.scrollTop=0;
+      document.body.classList.add("locked");
+      onScroll();
+      return;
+    }
     restoreTeaser();
     armReturnLock();
     teaser.scrollIntoView({behavior:reduced?"auto":"smooth"});
@@ -2925,8 +2938,27 @@ button{min-height:2rem;font:inherit}
     if(!nyGate) return;
     nyGate.classList.add("gone");
     setTimeout(function(){ nyGate.style.display="none"; },950);
-    /* exactly what "tap to begin" does — the envelope arrives as it is */
-    try{ teaser.click(); }catch(err){}
+    /* the old "tap to begin" teaser is NOT part of this flow: it is taken
+       out of the page here, before the gate has faded, so it can never be
+       seen behind the gate or during the transition — not for a frame.
+       The envelope is simply already the top of the page, which is exactly
+       where "tap to begin" would have glided to. */
+    if(!teaserSealed){
+      teaser.style.display="none";
+      teaserSealed=true;
+    }
+    if(!begun){
+      begun=true;
+      journeyReleased=false;
+      cancelReturnLock();
+      reachedEnvelope=false;
+    }
+    window.scrollTo({top:0,behavior:"instant"});
+    document.body.scrollTop=0; document.documentElement.scrollTop=0;
+    startMusic();
+    muteBtn.classList.add("show");
+    document.body.classList.add("locked");
+    onScroll();
   }
   if(nyOpenBtn) nyOpenBtn.addEventListener("click",nyOpen);
 
@@ -3028,7 +3060,7 @@ button{min-height:2rem;font:inherit}
   });
 
   /* ---- start: countdown, or straight to the moment ---- */
-  var nyFlag=null;
+  var nyFlag=null, nyGateFlow=false;
   try{ nyFlag=new URLSearchParams(window.location.search).get("demo"); }catch(err){}
   (function nyInit(){
     if(!nyGate) return;
@@ -3042,10 +3074,16 @@ button{min-height:2rem;font:inherit}
     /* after midnight — or a clock we cannot trust (far behind):
        no counter at all, straight to the new-year moment */
     if(nyFlag==="zero"||left<=0||left>400*86400000){
+      nyGateFlow=true;
+      /* the old teaser is never part of this flow: gone before the gate
+         even fades in, so it cannot flash behind it at load either */
+      teaser.style.display="none"; teaserSealed=true;
       nyGate.classList.add("in");
       nyShowMoment();
       return;
     }
+    nyGateFlow=true;
+    teaser.style.display="none"; teaserSealed=true;
     nyGate.classList.add("in");
     nySetStars(true);
     nyTick();
