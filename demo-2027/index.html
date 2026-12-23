@@ -24,7 +24,7 @@
 <link rel="preload" as="image" href="../assets/img-7fb16be32cdc.jpg" fetchpriority="low">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --wine:#2a050d; --burgundy:#4d0d1a;
@@ -1219,8 +1219,12 @@ button{min-height:2rem;font:inherit}
   letter-spacing:.14em;font-size:clamp(8.5px,2.3vw,10px);color:rgba(245,236,219,.6);
 }
 .ny-note{
-  margin:0;font-family:"Amiri",serif;direction:rtl;
-  font-size:clamp(14px,4vw,17px);line-height:1.8;color:rgba(245,236,219,.78);
+  /* Noto Naskh for this one small line: Amiri's haa/ain at ~15px collapse
+     into the neighbouring letters and the line misreads as "العدد ... لد".
+     Noto Naskh keeps every letter distinct at caption size. */
+  margin:0;font-family:"Noto Naskh Arabic","Amiri",serif;direction:rtl;
+  font-size:clamp(16px,4.6vw,19px);line-height:1.9;letter-spacing:normal;word-spacing:normal;
+  color:rgba(245,236,219,.95);
 }
 .ny-big{
   margin:0 0 4px;font-family:"Playfair Display",serif;font-weight:600;
