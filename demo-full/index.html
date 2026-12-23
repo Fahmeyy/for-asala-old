@@ -1238,12 +1238,14 @@ button{min-height:2rem;font:inherit}
   -webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;
   opacity:0;
-  animation:nySheen 9s ease-in-out infinite, nyVeil .8s ease 1.55s forwards;
+  animation:nySheen 9s ease-in-out infinite, nyVeil .8s ease 1.75s forwards;
 }
 .ny-l{display:inline-block}
+/* the nickname and its star follow the name in */
+.ny-tail{display:inline-block;opacity:0;animation:nyVeil .7s ease 1.9s forwards}
 /* the letters rise one by one the first time the countdown appears, then
    stay put */
-#nyGate.in .ny-l{animation:nyLetterIn .9s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.35s + var(--i) * 45ms)}
+#nyGate.in .ny-l{animation:nyLetterIn .9s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.7s + var(--i) * 45ms)}
 @keyframes nyLetterIn{from{opacity:0;transform:translateY(.34em)}to{opacity:1;transform:none}}
 @keyframes nyVeil{to{opacity:1}}
 @keyframes nySheen{
@@ -1265,7 +1267,8 @@ button{min-height:2rem;font:inherit}
 }
 /* anyone who has asked their device for less motion gets the name still */
 @media (prefers-reduced-motion: reduce){
-  .ny-word,.ny-star-word,.ny-name-star,#nyGate.in .ny-l{animation:none!important}
+  .ny-word,.ny-star-word,.ny-name-star,.ny-tail,#nyGate.in .ny-l{animation:none!important}
+  .ny-tail{opacity:1!important}
   .ny-word::after{animation:none!important;opacity:1!important}
   .ny-l{opacity:1!important;transform:none!important}
 }
@@ -1425,7 +1428,7 @@ button{min-height:2rem;font:inherit}
   <canvas id="nyFw" aria-hidden="true"></canvas>
   <div class="ny-stage" id="nyCount">
     <p class="ny-kicker">HAPPY NEW YEAR</p>
-    <h2 class="ny-name"><span class="ny-word"><span class="ny-l" style="--i:0">A</span><span class="ny-l" style="--i:1">s</span><span class="ny-l" style="--i:2">a</span><span class="ny-l" style="--i:3">l</span><span class="ny-l" style="--i:4">l</span><span class="ny-l" style="--i:5">a</span></span><span class="ny-star-word">, my star</span><span class="ny-name-star" aria-hidden="true">&#10022;</span></h2>
+    <h2 class="ny-name"><span class="ny-word"><span class="ny-l" style="--i:0">A</span><span class="ny-l" style="--i:1">s</span><span class="ny-l" style="--i:2">a</span><span class="ny-l" style="--i:3">l</span><span class="ny-l" style="--i:4">l</span><span class="ny-l" style="--i:5">a</span></span><span class="ny-tail"><span class="ny-star-word">, my star</span><span class="ny-name-star" aria-hidden="true">&#10022;</span></span></h2>
     <p class="ny-line" id="nyLine">فاضل 8 أيام.. مستنيكي أول السنة متتأخريش</p>
     <div class="ny-clock">
       <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
