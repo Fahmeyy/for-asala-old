@@ -1209,8 +1209,8 @@ button{min-height:2rem;font:inherit}
 /* on a phone the sheen has to be a little brighter to read at all */
 @media (max-width:600px){
   :root{--nyGold:linear-gradient(100deg,
-    #8a6a2e 0%,#d4b06a 14%,#fff4d6 30%,#f0dba6 42%,
-    #c9a45c 56%,#a8842f 78%,#c9a45c 100%)}
+    #8a6a2e 0%,#c9a45c 10%,#f6e3b4 22%,#fffdf4 30%,#f7e6bc 38%,
+    #d8b878 50%,#c9a45c 62%,#a8842f 82%,#c9a45c 100%)}
 }
 /* the boxes and the Arabic line keep their own side margins */
 #nyCount{padding:0 16px}
@@ -1228,12 +1228,15 @@ button{min-height:2rem;font:inherit}
    with animated children paints in the wrong place */
 .ny-title::after{
   content:"HAPPY\A NEW YEAR";white-space:pre;position:absolute;left:0;right:0;top:0;
-  background-image:var(--nyGold);background-size:230% 100%;background-position:120% 50%;
+  background-image:var(--nyGold);background-size:210% 100%;background-position:120% 50%;
   -webkit-background-clip:text;background-clip:text;
   color:transparent;-webkit-text-fill-color:transparent;
   opacity:0;
-  animation:nySheen 9s ease-in-out infinite, nyVeil .7s ease 1.4s forwards;
+  animation:nySheen 7s ease-in-out infinite, nyVeil .7s ease 1.4s forwards;
 }
+.ny-tw{position:absolute;left:var(--x);top:var(--y);font-size:var(--s,8px);line-height:1;color:#f2dfae;
+  opacity:0;pointer-events:none;animation:nyTwinkle var(--t,6s) ease-in-out var(--d,0s) infinite}
+@keyframes nyTwinkle{0%,100%{opacity:.06;transform:scale(.65)}50%{opacity:.8;transform:scale(1)}}
 .ny-tline{display:block}
 .ny-tl{display:inline-block}
 #nyGate.in .ny-tl{animation:nyLetterIn .55s cubic-bezier(.2,.8,.25,1) both;animation-delay:calc(.7s + var(--i) * 57ms)}
@@ -1257,25 +1260,22 @@ button{min-height:2rem;font:inherit}
   color:rgba(247,240,228,.93);white-space:nowrap;
 }
 .ny-love-gold{color:var(--gold-light);font-size:1.3em;line-height:1.05}
-.ny-potato{display:inline-block;flex:none;animation:nyPotatoBounce 4.6s ease-in-out infinite;transform-origin:50% 100%}
+.ny-potato{display:inline-block;flex:none;animation:nyPotatoBounce 3.8s cubic-bezier(.3,.7,.4,1) infinite;transform-origin:50% 100%}
 .ny-potato svg{display:block}
+.ny-heart{transform-box:fill-box;transform-origin:50% 55%;animation:nyHeartPulse 1.6s ease-in-out infinite}
+@keyframes nyHeartPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.18)}}
 @keyframes nyPotatoBounce{
-  0%,100%{transform:translateY(0)}
-  4%{transform:translateY(-5px)}
-  8%{transform:translateY(0)}
-  11%{transform:translateY(-2px)}
-  15%{transform:translateY(0)}
+  0%{transform:translateY(0) scale(1,1)}
+  8%{transform:translateY(2px) scale(1.14,.86)}
+  14%{transform:translateY(-9px) scale(.9,1.14)}
+  22%{transform:translateY(-16px) scale(1,1)}
+  30%{transform:translateY(-8px) scale(.93,1.1)}
+  36%{transform:translateY(1px) scale(1.16,.84)}
+  42%{transform:translateY(0) scale(.97,1.03)}
+  48%,100%{transform:translateY(0) scale(1,1)}
 }
-/* anyone who has asked their device for less motion still gets the page to
-   arrive — a plain fade, no travel, no breathing, and a slower sheen */
-@media (prefers-reduced-motion: reduce){
-  .ny-title{animation:none!important}
-  .ny-potato{animation:none!important}
-  #nyGate.in .ny-tl{animation:nyFadeIn .7s ease both;animation-delay:calc(.35s + var(--i) * 45ms)}
-  .ny-love{animation:nyFadeIn .7s ease 1.2s both}
-  .ny-title::after{animation:nySheen 14s ease-in-out infinite, nyVeil .7s ease 1.3s forwards}
-}
-@keyframes nyFadeIn{from{opacity:0}to{opacity:1}}
+/* this page's motion is the gift itself, so it always plays — there is no
+   reduced-motion opt-out here */
 /* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
    size: in Amiri the medial haa and the ain flatten into the baseline and
    the line misreads */
@@ -1431,8 +1431,8 @@ button{min-height:2rem;font:inherit}
 <div id="nyGate" aria-label="Countdown to the new year">
   <canvas id="nyFw" aria-hidden="true"></canvas>
   <div class="ny-stage" id="nyCount">
-    <h2 class="ny-title" aria-label="Happy New Year"><span class="ny-tline"><span class="ny-tl" style="--i:0">H</span><span class="ny-tl" style="--i:1">A</span><span class="ny-tl" style="--i:2">P</span><span class="ny-tl" style="--i:3">P</span><span class="ny-tl" style="--i:4">Y</span></span><span class="ny-tline"><span class="ny-tl" style="--i:5">N</span><span class="ny-tl" style="--i:6">E</span><span class="ny-tl" style="--i:7">W</span> <span class="ny-tl" style="--i:8">Y</span><span class="ny-tl" style="--i:9">E</span><span class="ny-tl" style="--i:10">A</span><span class="ny-tl" style="--i:11">R</span></span></h2>
-    <div class="ny-love"><span class="ny-potato" aria-hidden="true"><svg viewBox="0 0 48 48" width="29" height="29" aria-hidden="true"><defs><linearGradient id="nyPotatoGrad" x1="16%" y1="6%" x2="84%" y2="98%"><stop offset="0%" stop-color="#f2dcb4"/><stop offset="45%" stop-color="#dcae73"/><stop offset="100%" stop-color="#ab7a3b"/></linearGradient></defs><path d="M12.2 16.2c5.8-3.6 17.6-4.2 22.8.4 5 4.4 4.4 13.4-1.2 18.4-5 4.5-15.8 4.5-21.4 0-5.6-4.5-6-15.2-.2-18.8z" fill="url(#nyPotatoGrad)" stroke="#7d5a2b" stroke-opacity=".38" stroke-width=".9"/><ellipse cx="15.4" cy="18.6" rx="1.7" ry="1.2" fill="#8a6134" opacity=".36"/><ellipse cx="31.6" cy="18" rx="1.3" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="24.4" cy="37.4" rx="1.4" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="35.4" cy="33.6" rx="1.1" ry=".9" fill="#8a6134" opacity=".3"/><ellipse cx="17.8" cy="26" rx="2.1" ry="2.5" fill="#3f2c18"/><ellipse cx="29.4" cy="25.6" rx="2.1" ry="2.5" fill="#3f2c18"/><circle cx="18.6" cy="25.1" r=".78" fill="#fff" opacity=".85"/><circle cx="30.2" cy="24.7" r=".78" fill="#fff" opacity=".85"/><path d="M18.8 31.4 Q23.4 35.9 28 31" fill="none" stroke="#3f2c18" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="13" cy="30" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><ellipse cx="34.2" cy="29.6" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><path d="M38 7.4c-1.5-2.2-4.8-1.4-4.8 1.2 0 2.4 3.3 4.3 4.8 5.6 1.5-1.3 4.8-3.2 4.8-5.6 0-2.6-3.3-3.4-4.8-1.2z" fill="#e2445c"/></svg></span><span class="ny-love-text">MADE WITH LOVE FOR MY <span class="ny-love-gold">PTATA</span></span></div>
+    <h2 class="ny-title" aria-label="Happy New Year"><span class="ny-tline"><span class="ny-tl" style="--i:0">H</span><span class="ny-tl" style="--i:1">A</span><span class="ny-tl" style="--i:2">P</span><span class="ny-tl" style="--i:3">P</span><span class="ny-tl" style="--i:4">Y</span></span><span class="ny-tline"><span class="ny-tl" style="--i:5">N</span><span class="ny-tl" style="--i:6">E</span><span class="ny-tl" style="--i:7">W</span> <span class="ny-tl" style="--i:8">Y</span><span class="ny-tl" style="--i:9">E</span><span class="ny-tl" style="--i:10">A</span><span class="ny-tl" style="--i:11">R</span></span><span class="ny-tw" aria-hidden="true" style="--x:3%;--y:4%;--s:8px;--t:6.2s;--d:0s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:93%;--y:0%;--s:7px;--t:5.4s;--d:.8s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:88%;--y:64%;--s:9px;--t:7.2s;--d:2.1s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:4%;--y:58%;--s:7px;--t:4.9s;--d:1.4s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:44%;--y:-14%;--s:8px;--t:6.8s;--d:3.2s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:18%;--y:92%;--s:7px;--t:5.8s;--d:2.6s">&#10022;</span><span class="ny-tw" aria-hidden="true" style="--x:76%;--y:86%;--s:8px;--t:6.5s;--d:4.1s">&#10022;</span></h2>
+    <div class="ny-love"><span class="ny-potato" aria-hidden="true"><svg viewBox="0 0 48 48" width="29" height="29" aria-hidden="true"><defs><linearGradient id="nyPotatoGrad" x1="16%" y1="6%" x2="84%" y2="98%"><stop offset="0%" stop-color="#f2dcb4"/><stop offset="45%" stop-color="#dcae73"/><stop offset="100%" stop-color="#ab7a3b"/></linearGradient></defs><path d="M12.2 16.2c5.8-3.6 17.6-4.2 22.8.4 5 4.4 4.4 13.4-1.2 18.4-5 4.5-15.8 4.5-21.4 0-5.6-4.5-6-15.2-.2-18.8z" fill="url(#nyPotatoGrad)" stroke="#7d5a2b" stroke-opacity=".38" stroke-width=".9"/><ellipse cx="15.4" cy="18.6" rx="1.7" ry="1.2" fill="#8a6134" opacity=".36"/><ellipse cx="31.6" cy="18" rx="1.3" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="24.4" cy="37.4" rx="1.4" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="35.4" cy="33.6" rx="1.1" ry=".9" fill="#8a6134" opacity=".3"/><ellipse cx="17.8" cy="26" rx="2.1" ry="2.5" fill="#3f2c18"/><ellipse cx="29.4" cy="25.6" rx="2.1" ry="2.5" fill="#3f2c18"/><circle cx="18.6" cy="25.1" r=".78" fill="#fff" opacity=".85"/><circle cx="30.2" cy="24.7" r=".78" fill="#fff" opacity=".85"/><path d="M18.8 31.4 Q23.4 35.9 28 31" fill="none" stroke="#3f2c18" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="13" cy="30" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><ellipse cx="34.2" cy="29.6" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><path class="ny-heart" d="M38 7.4c-1.5-2.2-4.8-1.4-4.8 1.2 0 2.4 3.3 4.3 4.8 5.6 1.5-1.3 4.8-3.2 4.8-5.6 0-2.6-3.3-3.4-4.8-1.2z" fill="#e2445c"/></svg></span><span class="ny-love-text">MADE WITH LOVE FOR MY <span class="ny-love-gold">PTATA</span></span></div>
     <p class="ny-line" id="nyLine">فاضل 8 أيام.. مستنيكي أول السنة متتأخريش</p>
     <div class="ny-clock">
       <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
