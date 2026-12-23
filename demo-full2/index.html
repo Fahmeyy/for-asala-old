@@ -2778,10 +2778,10 @@ button{min-height:2rem;font:inherit}
            out along its own spoke, so the outline holds while it grows */
         var isHeart=roll<0.38;
         var pts=isHeart?heartPts:starPts;
-        w=(isHeart?(112+Math.random()*26):(104+Math.random()*24))*(calm?0.82:1);
+        w=(isHeart?(116+Math.random()*22):(114+Math.random()*22))*(calm?0.82:1);
         dur=(calm?1.6:1.75)+Math.random()*0.4;
         k=4.0;
-        var travel=(1-Math.exp(-k*dur*0.5))/k;
+        var travel=(1-Math.exp(-k*dur*0.45))/k;
         /* sp is the rate the outline itself grows at: a spark on a point
            twice as far from the middle travels twice as fast, so every
            spark keeps its place on the shape and the shape holds */
