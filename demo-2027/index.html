@@ -1187,6 +1187,9 @@ button{min-height:2rem;font:inherit}
 #nyGate.in{opacity:1;pointer-events:auto}
 #nyGate.gone{opacity:0;pointer-events:none}
 #nyFw{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ny-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
+.ny-stars span{position:absolute;color:var(--gold-light);opacity:0;animation:nyTwinkle 2.8s ease-in-out infinite}
+@keyframes nyTwinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:.95;transform:scale(1.18)}}
 .ny-stage{position:relative;z-index:2;width:100%;max-width:560px;padding:0 24px}
 .ny-stage[hidden]{display:none}
 .ny-kicker{
@@ -2493,6 +2496,21 @@ button{min-height:2rem;font:inherit}
     if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
     if(nyCount) nyCount.hidden=true;
     if(nyMoment) nyMoment.hidden=false;
+    if(!nyGate.querySelector(".ny-stars")){
+      var layer=document.createElement("div");
+      layer.className="ny-stars";
+      layer.setAttribute("aria-hidden","true");
+      for(var i=0;i<20;i++){
+        var st=document.createElement("span");
+        st.textContent="\u2726";
+        st.style.left=(Math.random()*96+2)+"%";
+        st.style.top=(Math.random()*96+2)+"%";
+        st.style.fontSize=(7+Math.random()*11).toFixed(1)+"px";
+        st.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s";
+        layer.appendChild(st);
+      }
+      nyGate.insertBefore(layer,nyGate.firstChild);
+    }
     if(withFireworks!==false) nyFireworks();
   }
 
@@ -2545,17 +2563,21 @@ button{min-height:2rem;font:inherit}
     var r=qStage.getBoundingClientRect(),
         nr=qNo.getBoundingClientRect(),
         yr=qYes?qYes.getBoundingClientRect():{left:0,right:0,top:0,bottom:0};
-    var pad=16, best=null;
-    for(var i=0;i<28;i++){
-      var px=10+Math.random()*80, py=54+Math.random()*32;
-      var cx=r.left+r.width*px/100, cy=r.top+r.height*py/100;
-      var clear=(cx+nr.width/2+pad<yr.left)||(cx-nr.width/2-pad>yr.right)||
-                (cy+nr.height/2+pad<yr.top)||(cy-nr.height/2-pad>yr.bottom);
-      if(clear){ best={x:px,y:py}; break; }
+    var pad=18, half=nr.width/2, halfH=nr.height/2;
+    var minX=r.left+pad+half, maxX=r.right-pad-half;
+    var minY=r.top+r.height*0.52+halfH, maxY=r.bottom-pad-halfH;
+    if(maxX<minX) maxX=minX;
+    if(maxY<minY) maxY=minY;
+    var best=null;
+    for(var i=0;i<40;i++){
+      var cx=minX+Math.random()*(maxX-minX), cy=minY+Math.random()*(maxY-minY);
+      var clear=(cx+half+pad<yr.left)||(cx-half-pad>yr.right)||
+                (cy+halfH+pad<yr.top)||(cy-halfH-pad>yr.bottom);
+      if(clear){ best={x:cx,y:cy}; break; }
     }
-    if(!best) best={x:14+Math.random()*72,y:88};
-    qNo.style.left=best.x+"%";
-    qNo.style.top=best.y+"%";
+    if(!best) best={x:(minX+maxX)/2,y:maxY};
+    qNo.style.left=(best.x-r.left)+"px";
+    qNo.style.top=(best.y-r.top)+"px";
     qDodges++;
     qLastDodge=Date.now();
     if(qYes) qYes.style.transform="scale("+Math.min(1.45,1+0.11*qDodges)+")";
