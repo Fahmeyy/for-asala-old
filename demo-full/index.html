@@ -2710,7 +2710,7 @@ button{min-height:2rem;font:inherit}
       /* a very short flash right where it opens, then a faint bloom that
          stays under the sparks for as long as they live */
       flashes.push({x:x,y:y,born:now,dur:calm?0.05:0.065,r:(11+Math.random()*7)*dpr});
-      blooms.push({x:x,y:y,born:now,dur:calm?1.4:1.75,r:(96+Math.random()*34)*dpr,a0:calm?0.1:0.14});
+      blooms.push({x:x,y:y,born:now,dur:calm?1.2:1.45,r:(84+Math.random()*30)*dpr,a0:calm?0.08:0.1});
       if(kind<0.44){
         /* chrysanthemum: a full circle of trails, mixed speeds */
         n=calm?(52+Math.floor(Math.random()*12)):(74+Math.floor(Math.random()*18));
