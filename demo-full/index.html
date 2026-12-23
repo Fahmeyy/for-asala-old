@@ -1204,12 +1204,13 @@ button{min-height:2rem;font:inherit}
 .ny-name{
   margin:0;white-space:nowrap;line-height:.98;
   font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
+  font-size:clamp(64px,33vw,190px);
 }
 /* the name is the hero: brushed gold, a slow sheen crossing it, and a
    whisper of gold light behind it. Nothing else on the page is gold. */
 .ny-word{
   display:inline-block;
-  font-size:clamp(64px,33vw,190px);line-height:.98;
+  font-size:1em;line-height:.98;
   background-image:linear-gradient(100deg,
     #8a6a2e 0%,#c9a45c 16%,#f6e8c0 32%,#e9d29c 44%,
     #c9a45c 58%,#a8842f 78%,#c9a45c 100%);
@@ -1227,8 +1228,8 @@ button{min-height:2rem;font:inherit}
 /* the little star that sits against the name's last letter, breathing on
    the same nine-second rhythm as the star field */
 .ny-name-star{
-  display:inline-block;margin-left:.05em;vertical-align:.2em;
-  font-size:.3em;color:var(--gold-light);
+  display:inline-block;margin-left:.05em;vertical-align:.32em;
+  font-size:.34em;color:var(--gold-light);
   animation:nyNameStar 9s ease-in-out infinite;
 }
 @keyframes nyNameStar{
