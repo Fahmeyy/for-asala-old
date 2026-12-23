@@ -2661,11 +2661,12 @@ button{min-height:2rem;font:inherit}
   function nyPad(n){ return (n<10?"0":"")+n; }
 
   /* ambient fireworks for the new-year moment: real streaks, not dots.
-     Every spark is a short bright trail with a glowing head, dragged down
-     by gravity and slowed by drag, gone in about two seconds. Three
-     shapes - chrysanthemum, ring and palm - open anywhere on the screen
-     except a small box around the button, every 1.5-2.5s, sometimes two
-     at once. Tapping "افتحيها" calms them right down. */
+     Every spark is a short bright trail with a glowing head, slowed by drag
+     and pulled down by gravity once it has opened, gone in about two
+     seconds. Bursts open as hearts, five-point stars and full
+     chrysanthemums anywhere on the screen except a small box around the
+     button, every 1.6-2.6s, sometimes two at once. Tapping "افتحيها" calms
+     them right down. */
   var nyFwCalm=false, nyFwRunning=false;
   function nyFireworks(){
     if(!nyFw||!nyFw.getContext) return;
@@ -2681,6 +2682,63 @@ button{min-height:2rem;font:inherit}
     window.addEventListener("resize",size,{passive:true});
     var sparks=[], flashes=[], blooms=[], nextAt=0.25, t0=performance.now(), last=0;
     var cols=["#fffdf4","#fff3d2","#ffe9b8","#f6e0a8","#ffffff"];
+
+    /* ---- the outlines a burst can open in ---- */
+    /* points spaced evenly along a closed outline, so no part of the shape
+       is left bald however long its perimeter is */
+    function resample(pts,n){
+      var lens=[], total=0, i, d;
+      for(i=0;i<pts.length;i++){
+        var a=pts[i], b=pts[(i+1)%pts.length];
+        d=Math.sqrt((b[0]-a[0])*(b[0]-a[0])+(b[1]-a[1])*(b[1]-a[1]));
+        lens.push(d); total+=d;
+      }
+      var out=[], step=total/n, acc=0, idx=0, left=lens[0], t, p, q;
+      for(i=0;i<n;i++){
+        var target=step*i;
+        while(idx<lens.length-1&&acc+left<target){ acc+=left; idx++; left=lens[idx]; }
+        t=left>0?(target-acc)/left:0;
+        p=pts[idx]; q=pts[(idx+1)%pts.length];
+        out.push([p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t]);
+      }
+      return out;
+    }
+    /* centre the outline and scale it to a width of w, so every burst is
+       sized in CSS px and reads the same on a phone and on a desktop */
+    function fitWidth(pts,w,hRatio){
+      var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9,i,p;
+      for(i=0;i<pts.length;i++){
+        p=pts[i];
+        if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
+        if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
+      }
+      var sw=w/(maxX-minX), sh=hRatio?w*hRatio/(maxY-minY):sw;
+      var cx=(minX+maxX)/2, cy=(minY+maxY)/2;
+      return pts.map(function(q){ return [(q[0]-cx)*sw,(q[1]-cy)*sh]; });
+    }
+    /* the classic heart curve, point down: x = 16sin^3 t,
+       y = 13cos t - 5cos2t - 2cos3t - cos4t, squashed to 0.9 of its width */
+    function heartOutline(){
+      var pts=[], i, t;
+      for(i=0;i<200;i++){
+        t=Math.PI*2*i/200;
+        pts.push([16*Math.pow(Math.sin(t),3),
+                  -(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))]);
+      }
+      return fitWidth(pts,1,0.9);
+    }
+    /* a five-point star, one point straight up */
+    function starOutline(){
+      var pts=[], i, a, r;
+      for(i=0;i<10;i++){
+        a=-Math.PI/2+i*Math.PI/5;
+        r=(i%2===0)?0.5:0.191;
+        pts.push([Math.cos(a)*r,Math.sin(a)*r]);
+      }
+      return fitWidth(pts,1,0);
+    }
+    var heartPts=heartOutline(), starPts=starOutline();
+
     /* the button keeps a clear box: a burst never opens on top of it */
     function buttonBox(){
       var b=document.getElementById("nyOpen");
@@ -2690,7 +2748,9 @@ button{min-height:2rem;font:inherit}
       return {x0:(r.left-16)*dpr,y0:(r.top-14)*dpr,x1:(r.right+16)*dpr,y1:(r.bottom+14)*dpr};
     }
     function place(){
-      var box=buttonBox(), w=nyFw.width, h=nyFw.height, m=18*dpr, pad=64*dpr;
+      /* m keeps a burst far enough from the edge that the whole shape
+         stays on screen: a heart cut in half reads as nothing */
+      var box=buttonBox(), w=nyFw.width, h=nyFw.height, m=76*dpr, pad=64*dpr;
       for(var i=0;i<16;i++){
         var x=m+Math.random()*(w-2*m), y=m+Math.random()*(h-2*m);
         if(box&&x>box.x0-pad&&x<box.x1+pad&&y>box.y0-pad&&y<box.y1+pad) continue;
@@ -2698,54 +2758,66 @@ button{min-height:2rem;font:inherit}
       }
       return null;
     }
-    /* one spark: speed and gravity in CSS px, so the streak reads the same
-       on a phone and on a desktop */
-    function spark(now,x,y,ang,speed,width,dur,col,k,g){
-      sparks.push({x:x,y:y,px:x,py:y,
-                   vx:Math.cos(ang)*speed*dpr,vy:Math.sin(ang)*speed*dpr,
-                   w:width*dpr,born:now,dur:dur,col:col,k:k,g:g*dpr});
+    /* one spark: speed and gravity in CSS px. g0 is how long it holds its
+       line before gravity starts to pull it down, so a shape is drawn first
+       and only then comes apart. */
+    function spark(now,x,y,ux,uy,speed,width,dur,col,k,g,g0){
+      sparks.push({x:x,y:y,vx:ux*speed*dpr,vy:uy*speed*dpr,
+                   w:width*dpr,born:now,dur:dur,col:col,k:k,g:g*dpr,
+                   g0:g0,gR:Math.max(0.12,dur*0.3)});
     }
     function burst(x,y){
-      var calm=nyFwCalm, now=(performance.now()-t0)/1000, i, n, a, sp, kind=Math.random();
+      var calm=nyFwCalm, now=(performance.now()-t0)/1000;
+      var i, n, sp, dur, k, w, p, a, len, br=100;
       /* a very short flash right where it opens, then a faint bloom that
          stays under the sparks for as long as they live */
       flashes.push({x:x,y:y,born:now,dur:calm?0.05:0.065,r:(11+Math.random()*7)*dpr});
-      blooms.push({x:x,y:y,born:now,dur:calm?1.2:1.45,r:(84+Math.random()*30)*dpr,a0:calm?0.08:0.1});
-      if(kind<0.44){
-        /* chrysanthemum: a full circle of trails, mixed speeds */
+      var roll=Math.random();
+      if(roll<0.76){
+        /* a heart, or a five-point star: every spark carries the same speed
+           out along its own spoke, so the outline holds while it grows */
+        var isHeart=roll<0.38;
+        var pts=isHeart?heartPts:starPts;
+        w=(isHeart?(112+Math.random()*26):(104+Math.random()*24))*(calm?0.82:1);
+        dur=(calm?1.6:1.75)+Math.random()*0.4;
+        k=4.0;
+        var travel=(1-Math.exp(-k*dur*0.5))/k;
+        /* sp is the rate the outline itself grows at: a spark on a point
+           twice as far from the middle travels twice as fast, so every
+           spark keeps its place on the shape and the shape holds */
+        sp=w/travel;
+        n=calm?(54+Math.floor(Math.random()*8)):(isHeart?(78+Math.floor(Math.random()*12)):(72+Math.floor(Math.random()*12)));
+        var ring=resample(pts,n);
+        for(i=0;i<n;i++){
+          p=ring[i];
+          spark(now,x,y,p[0],p[1],sp*(0.995+Math.random()*0.01),
+                (2.0+Math.random()*0.6),dur,
+                cols[Math.floor(Math.random()*cols.length)],k,0,dur*0.56);
+        }
+        br=Math.min(132,Math.max(82,w*0.95));
+      }else{
+        /* chrysanthemum: a full circle of trails, mixed speeds, the classic
+           burst for contrast with the two shapes */
         n=calm?(52+Math.floor(Math.random()*12)):(74+Math.floor(Math.random()*18));
         sp=(calm?420:470)+Math.random()*290;
+        dur=(calm?1.5:1.7)+Math.random()*0.45;
+        k=5.6;
         for(i=0;i<n;i++){
           a=Math.PI*2*i/n+Math.random()*0.16;
-          spark(now,x,y,a,sp*(0.7+Math.random()*0.45),(1.9+Math.random()*0.8),
-                (calm?1.5:1.7)+Math.random()*0.45,cols[Math.floor(Math.random()*cols.length)],5.6,170);
+          spark(now,x,y,Math.cos(a),Math.sin(a),sp*(0.7+Math.random()*0.45),
+                (1.9+Math.random()*0.8),dur,
+                cols[Math.floor(Math.random()*cols.length)],k,170,dur*0.12);
         }
-      }else if(kind<0.74){
-        /* ring: one clean circle, all at the same speed */
-        n=calm?(44+Math.floor(Math.random()*8)):(58+Math.floor(Math.random()*14));
-        sp=(calm?480:540)+Math.random()*110;
-        for(i=0;i<n;i++){
-          a=Math.PI*2*i/n+0.04*Math.random();
-          spark(now,x,y,a,sp*(0.975+Math.random()*0.045),(1.8+Math.random()*0.7),
-                (calm?1.5:1.65)+Math.random()*0.4,cols[Math.floor(Math.random()*cols.length)],5.4,130);
-        }
-      }else{
-        /* palm: a handful of thick trails up, then they break and fall */
-        n=calm?(8+Math.floor(Math.random()*3)):(10+Math.floor(Math.random()*5));
-        sp=(calm?500:560)+Math.random()*200;
-        for(i=0;i<n;i++){
-          a=-Math.PI/2+(Math.random()-0.5)*1.5;
-          spark(now,x,y,a,sp*(0.78+Math.random()*0.45),(3.1+Math.random()*1.5),
-                (calm?1.8:2.0)+Math.random()*0.35,cols[Math.floor(Math.random()*cols.length)],3.6,320);
-        }
+        br=84+Math.random()*30;
       }
+      blooms.push({x:x,y:y,born:now,dur:calm?1.2:1.5,r:br*dpr,a0:calm?0.08:0.1});
     }
     function frame(nowMs){
       var now=(nowMs-t0)/1000, dt=Math.min(0.05,now-last); last=now;
       ctx.clearRect(0,0,nyFw.width,nyFw.height);
       if(now>=nextAt){
-        nextAt=now+(nyFwCalm?(3.8+Math.random()*1.8):(1.5+Math.random()*1.0));
-        var p=place(); if(p) burst(p.x,p.y);
+        nextAt=now+(nyFwCalm?(3.8+Math.random()*1.8):(1.6+Math.random()*1.0));
+        var p0=place(); if(p0) burst(p0.x,p0.y);
         if(!nyFwCalm&&Math.random()<0.45){ var q=place(); if(q) burst(q.x,q.y); }
       }
       /* the flash at the point where a burst opened */
@@ -2775,28 +2847,32 @@ button{min-height:2rem;font:inherit}
         var s=sparks[i], t=now-s.born;
         if(t>s.dur){ sparks.splice(i,1); continue; }
         var damp=Math.exp(-s.k*dt);
-        s.px=s.x; s.py=s.y;
-        s.vx*=damp; s.vy=s.vy*damp+s.g*dt;
+        var gf=Math.min(1,Math.max(0,(t-s.g0)/s.gR)); gf*=gf;
+        s.vx*=damp; s.vy=s.vy*damp+s.g*gf*dt;
         s.x+=s.vx*dt; s.y+=s.vy*dt;
         var a2=Math.pow(1-t/s.dur,0.7)*(nyFwCalm?0.62:1);
-        /* the streak: a 6-12px trail behind the head, bright at the head
-           and fading to nothing at the tail */
+        /* the streak: a 14-22px trail behind the head that fades out along
+           its length, with a soft glow around it and a bright head */
         var spd=Math.sqrt(s.vx*s.vx+s.vy*s.vy)||0.001;
-        var len=Math.min(12*dpr,Math.max(6*dpr,spd*0.018));
+        var len=Math.min(22*dpr,Math.max(14*dpr,spd*0.05));
         var ux=s.vx/spd, uy=s.vy/spd;
-        var tx=s.x-ux*len, ty=s.y-uy*len;
-        var mx=s.x-ux*len*0.45, my=s.y-uy*len*0.45;
+        var t1x=s.x-ux*len, t1y=s.y-uy*len;
+        var t2x=s.x-ux*len*0.66, t2y=s.y-uy*len*0.66;
+        var t3x=s.x-ux*len*0.33, t3y=s.y-uy*len*0.33;
         ctx.strokeStyle=s.col;
-        ctx.globalAlpha=Math.min(1,a2*0.16); ctx.lineWidth=s.w*3;
-        ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(s.x,s.y); ctx.stroke();
-        ctx.globalAlpha=Math.min(1,a2*0.5); ctx.lineWidth=s.w;
-        ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(s.x,s.y); ctx.stroke();
-        ctx.globalAlpha=Math.min(1,a2*0.95);
-        ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(s.x,s.y); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,a2*0.12); ctx.lineWidth=s.w*3.2;
+        ctx.beginPath(); ctx.moveTo(t1x,t1y); ctx.lineTo(s.x,s.y); ctx.stroke();
+        ctx.lineWidth=s.w;
+        ctx.globalAlpha=Math.min(1,a2*0.2);
+        ctx.beginPath(); ctx.moveTo(t1x,t1y); ctx.lineTo(t2x,t2y); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,a2*0.45);
+        ctx.beginPath(); ctx.moveTo(t2x,t2y); ctx.lineTo(t3x,t3y); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,a2*0.85);
+        ctx.beginPath(); ctx.moveTo(t3x,t3y); ctx.lineTo(s.x,s.y); ctx.stroke();
         /* the bright head */
         ctx.globalAlpha=Math.min(1,a2);
         ctx.fillStyle="#fffdf4";
-        ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(1*dpr,s.w*0.8),0,6.2832); ctx.fill();
+        ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(1.1*dpr,s.w*0.85),0,6.2832); ctx.fill();
       }
       ctx.globalAlpha=1;
       ctx.globalCompositeOperation="source-over";
