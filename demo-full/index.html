@@ -1256,14 +1256,15 @@ button{min-height:2rem;font:inherit}
   font-weight:600;font-size:clamp(13px,3.9vw,16px);letter-spacing:.06em;
   color:rgba(247,240,228,.93);white-space:nowrap;
 }
-.ny-love-gold{color:var(--gold-light)}
-.ny-potato{display:inline-block;flex:none;animation:nyPotatoBounce 3s ease-in-out infinite;transform-origin:50% 100%}
+.ny-love-gold{color:var(--gold-light);font-size:1.3em;line-height:1.05}
+.ny-potato{display:inline-block;flex:none;animation:nyPotatoBounce 4.6s ease-in-out infinite;transform-origin:50% 100%}
 .ny-potato svg{display:block}
 @keyframes nyPotatoBounce{
-  0%,58%,100%{transform:translateY(0)}
-  68%{transform:translateY(-4px)}
-  78%{transform:translateY(0)}
-  86%{transform:translateY(-1.5px)}
+  0%,100%{transform:translateY(0)}
+  4%{transform:translateY(-5px)}
+  8%{transform:translateY(0)}
+  11%{transform:translateY(-2px)}
+  15%{transform:translateY(0)}
 }
 /* anyone who has asked their device for less motion still gets the page to
    arrive — a plain fade, no travel, no breathing, and a slower sheen */
