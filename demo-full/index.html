@@ -1311,29 +1311,31 @@ button{min-height:2rem;font:inherit}
   font-size:clamp(17px,5vw,22px);line-height:1.8;color:var(--cream);
 }
 .ny-open{
-  position:relative;
-  font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(16px,4.6vw,19px);
-  padding:14px 36px;border-radius:999px;border:1.5px solid var(--gold);color:#480e1c;cursor:pointer;
-  background:linear-gradient(180deg,#e9d29c 0%,#c9a45c 100%);
-  box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28);
-  animation:nyOpenGlow 3.4s ease-in-out infinite;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;
+  min-width:220px;min-height:60px;padding:0 30px;
+  font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(18px,5.3vw,21px);
+  letter-spacing:.01em;line-height:1;
+  border-radius:999px;border:1.5px solid rgba(201,164,92,.85);color:#4a0d18;cursor:pointer;
+  background:linear-gradient(180deg,#f4e3b4 0%,#e6c98a 58%,#d9ba7c 100%);
+  box-shadow:0 14px 26px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.5) inset;
+  animation:nyOpenGlow 5.2s ease-in-out infinite;
 }
-/* the soft glow that invites the tap: a breathing halo on the button and
-   one slow ring opening out of it and fading. Slow, quiet, no strobing. */
+/* a whisper of a halo: enough to invite the tap, never enough to wash the
+   button itself out */
 .ny-open::after{
-  content:"";position:absolute;inset:-7px;border-radius:999px;
-  border:1px solid rgba(233,210,156,.5);pointer-events:none;
-  animation:nyOpenHalo 3.4s cubic-bezier(.25,.6,.3,1) infinite;
+  content:"";position:absolute;inset:-6px;border-radius:999px;
+  border:1px solid rgba(233,210,156,.26);pointer-events:none;
+  animation:nyOpenHalo 5.2s cubic-bezier(.25,.6,.3,1) infinite;
 }
 @keyframes nyOpenGlow{
-  0%,100%{box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28),0 0 14px rgba(233,210,156,.20)}
-  50%{box-shadow:0 16px 34px rgba(0,0,0,.45),inset 0 0 0 3px rgba(245,236,219,.28),0 0 34px rgba(233,210,156,.55)}
+  0%,100%{box-shadow:0 14px 26px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.5) inset,0 0 0 rgba(233,210,156,0)}
+  50%{box-shadow:0 14px 26px rgba(0,0,0,.42),0 1px 0 rgba(255,255,255,.5) inset,0 0 20px rgba(233,210,156,.28)}
 }
 @keyframes nyOpenHalo{
-  0%{opacity:.6;transform:scale(.96)}
-  70%,100%{opacity:0;transform:scale(1.16)}
+  0%{opacity:.34;transform:scale(.99)}
+  65%,100%{opacity:0;transform:scale(1.09)}
 }
-.ny-open:active{transform:scale(.96)}
+.ny-open:active{transform:scale(.97)}
 .ny-open:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}
 #nyMoment .ny-stage{animation:nyRise 1.1s cubic-bezier(.2,.9,.25,1) both}
 @keyframes nyRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
@@ -2658,12 +2660,12 @@ button{min-height:2rem;font:inherit}
 
   function nyPad(n){ return (n<10?"0":"")+n; }
 
-  /* ambient fireworks for the new-year moment: bursts that actually read
-     on a phone — a warm bloom, then 24-30 gold and warm-white sparks
-     opening out to a 30-56px radius, a bright start and a two-second fade.
-     A burst opens every couple of seconds from a new place, always above
-     the words or below the button, so they never sit on top of them.
-     Tapping "افتحيها" calms them right down. */
+  /* ambient fireworks for the new-year moment: real streaks, not dots.
+     Every spark is a short bright trail with a glowing head, dragged down
+     by gravity and slowed by drag, gone in about two seconds. Three
+     shapes - chrysanthemum, ring and palm - open anywhere on the screen
+     except a small box around the button, every 1.5-2.5s, sometimes two
+     at once. Tapping "افتحيها" calms them right down. */
   var nyFwCalm=false, nyFwRunning=false;
   function nyFireworks(){
     if(!nyFw||!nyFw.getContext) return;
@@ -2677,79 +2679,127 @@ button{min-height:2rem;font:inherit}
     }
     size();
     window.addEventListener("resize",size,{passive:true});
-    var sparks=[], blooms=[], nextAt=0.3, t0=performance.now(), last=0;
-    var cols=["#fffaf0","#ffeec4","#f6e8c0","#ffd9a0","#ffffff"];
-    function ease(p){ p=p<0?0:(p>1?1:p); var q=1-p; return 1-q*q*q; }
-    /* where a burst may open: the band above the words, or the band below
-       the button, always with the whole burst inside the screen */
+    var sparks=[], flashes=[], blooms=[], nextAt=0.25, t0=performance.now(), last=0;
+    var cols=["#fffdf4","#fff3d2","#ffe9b8","#f6e0a8","#ffffff"];
+    /* the button keeps a clear box: a burst never opens on top of it */
+    function buttonBox(){
+      var b=document.getElementById("nyOpen");
+      if(!b) return null;
+      var r=b.getBoundingClientRect();
+      if(!r.width||!r.height) return null;
+      return {x0:(r.left-16)*dpr,y0:(r.top-14)*dpr,x1:(r.right+16)*dpr,y1:(r.bottom+14)*dpr};
+    }
     function place(){
-      var w=nyFw.width, h=nyFw.height, rad=58*dpr;
-      var y=(Math.random()<0.5)?((0.10+Math.random()*0.20)*h):((0.70+Math.random()*0.20)*h);
-      var x=(0.16+Math.random()*0.68)*w;
-      if(x<rad+4) x=rad+4;
-      if(x>w-rad-4) x=w-rad-4;
-      if(y<rad+4) y=rad+4;
-      if(y>h-rad-4) y=h-rad-4;
-      return {x:x,y:y};
+      var box=buttonBox(), w=nyFw.width, h=nyFw.height, m=18*dpr, pad=64*dpr;
+      for(var i=0;i<16;i++){
+        var x=m+Math.random()*(w-2*m), y=m+Math.random()*(h-2*m);
+        if(box&&x>box.x0-pad&&x<box.x1+pad&&y>box.y0-pad&&y<box.y1+pad) continue;
+        return {x:x,y:y};
+      }
+      return null;
+    }
+    /* one spark: speed and gravity in CSS px, so the streak reads the same
+       on a phone and on a desktop */
+    function spark(now,x,y,ang,speed,width,dur,col,k,g){
+      sparks.push({x:x,y:y,px:x,py:y,
+                   vx:Math.cos(ang)*speed*dpr,vy:Math.sin(ang)*speed*dpr,
+                   w:width*dpr,born:now,dur:dur,col:col,k:k,g:g*dpr});
     }
     function burst(x,y){
-      var calm=nyFwCalm, now=(performance.now()-t0)/1000;
-      var n=calm?(18+Math.floor(Math.random()*5)):(24+Math.floor(Math.random()*7));
-      var R=(calm?(24+Math.random()*14):(30+Math.random()*26))*dpr;
-      blooms.push({x:x,y:y,r:R*1.55,born:now,dur:calm?0.9:1.15,a0:calm?0.34:0.6});
-      var core=calm?4:6;
-      for(var c=0;c<core;c++){
-        var ca=Math.random()*6.2832;
-        sparks.push({x:x,y:y,ang:ca,rt:R*(0.05+Math.random()*0.2),born:now,
-                     dur:(calm?1.6:1.9)+Math.random()*0.4,
-                     r:(2.2+Math.random()*1.1)*dpr,
-                     col:cols[Math.floor(Math.random()*cols.length)],
-                     sag:(2+Math.random()*3)*dpr});
-      }
-      for(var i=0;i<n;i++){
-        var ang=Math.PI*2*i/n+Math.random()*0.22;
-        sparks.push({x:x,y:y,ang:ang,rt:R*(0.3+Math.random()*0.7),born:now,
-                     dur:(calm?1.7:2.05)+Math.random()*0.35,
-                     r:(2+Math.random()*1.1)*dpr,
-                     col:cols[Math.floor(Math.random()*cols.length)],
-                     sag:(3+Math.random()*6)*dpr});
+      var calm=nyFwCalm, now=(performance.now()-t0)/1000, i, n, a, sp, kind=Math.random();
+      /* a very short flash right where it opens, then a faint bloom that
+         stays under the sparks for as long as they live */
+      flashes.push({x:x,y:y,born:now,dur:calm?0.05:0.065,r:(11+Math.random()*7)*dpr});
+      blooms.push({x:x,y:y,born:now,dur:calm?1.4:1.75,r:(96+Math.random()*34)*dpr,a0:calm?0.1:0.14});
+      if(kind<0.44){
+        /* chrysanthemum: a full circle of trails, mixed speeds */
+        n=calm?(52+Math.floor(Math.random()*12)):(74+Math.floor(Math.random()*18));
+        sp=(calm?420:470)+Math.random()*290;
+        for(i=0;i<n;i++){
+          a=Math.PI*2*i/n+Math.random()*0.16;
+          spark(now,x,y,a,sp*(0.7+Math.random()*0.45),(1.9+Math.random()*0.8),
+                (calm?1.5:1.7)+Math.random()*0.45,cols[Math.floor(Math.random()*cols.length)],5.6,170);
+        }
+      }else if(kind<0.74){
+        /* ring: one clean circle, all at the same speed */
+        n=calm?(44+Math.floor(Math.random()*8)):(58+Math.floor(Math.random()*14));
+        sp=(calm?480:540)+Math.random()*110;
+        for(i=0;i<n;i++){
+          a=Math.PI*2*i/n+0.04*Math.random();
+          spark(now,x,y,a,sp*(0.975+Math.random()*0.045),(1.8+Math.random()*0.7),
+                (calm?1.5:1.65)+Math.random()*0.4,cols[Math.floor(Math.random()*cols.length)],5.4,130);
+        }
+      }else{
+        /* palm: a handful of thick trails up, then they break and fall */
+        n=calm?(8+Math.floor(Math.random()*3)):(10+Math.floor(Math.random()*5));
+        sp=(calm?500:560)+Math.random()*200;
+        for(i=0;i<n;i++){
+          a=-Math.PI/2+(Math.random()-0.5)*1.5;
+          spark(now,x,y,a,sp*(0.78+Math.random()*0.45),(3.1+Math.random()*1.5),
+                (calm?1.8:2.0)+Math.random()*0.35,cols[Math.floor(Math.random()*cols.length)],3.6,320);
+        }
       }
     }
     function frame(nowMs){
-      var now=(nowMs-t0)/1000;
-      last=now;
+      var now=(nowMs-t0)/1000, dt=Math.min(0.05,now-last); last=now;
       ctx.clearRect(0,0,nyFw.width,nyFw.height);
       if(now>=nextAt){
-        nextAt=now+(nyFwCalm?(4.4+Math.random()*2.2):(1.8+Math.random()*1.0));
-        var p=place(); burst(p.x,p.y);
-        /* now and then two at once, in two different places */
-        if(!nyFwCalm&&Math.random()<0.35){ var q=place(); burst(q.x,q.y); }
+        nextAt=now+(nyFwCalm?(3.8+Math.random()*1.8):(1.5+Math.random()*1.0));
+        var p=place(); if(p) burst(p.x,p.y);
+        if(!nyFwCalm&&Math.random()<0.45){ var q=place(); if(q) burst(q.x,q.y); }
       }
-      /* the glow where a burst opened */
-      for(var j=blooms.length-1;j>=0;j--){
-        var b=blooms[j], bt=(now-b.born)/b.dur;
-        if(bt>=1){ blooms.splice(j,1); continue; }
-        var rr=b.r*(0.7+0.5*ease(bt)), al=b.a0*(1-bt)*(1-bt);
-        var g=ctx.createRadialGradient(b.x,b.y,0,b.x,b.y,rr);
-        g.addColorStop(0,"rgba(255,246,222,"+al.toFixed(3)+")");
-        g.addColorStop(0.45,"rgba(246,232,192,"+(al*0.5).toFixed(3)+")");
-        g.addColorStop(1,"rgba(255,217,160,0)");
-        ctx.fillStyle=g;
-        ctx.beginPath(); ctx.arc(b.x,b.y,rr,0,6.2832); ctx.fill();
+      /* the flash at the point where a burst opened */
+      for(var f=flashes.length-1;f>=0;f--){
+        var fl=flashes[f], ft=(now-fl.born)/fl.dur;
+        if(ft>=1){ flashes.splice(f,1); continue; }
+        var fa=(1-ft)*0.95, gr=ctx.createRadialGradient(fl.x,fl.y,0,fl.x,fl.y,fl.r*2.6);
+        gr.addColorStop(0,"rgba(255,250,235,"+fa.toFixed(3)+")");
+        gr.addColorStop(0.5,"rgba(255,236,190,"+(fa*0.35).toFixed(3)+")");
+        gr.addColorStop(1,"rgba(255,220,150,0)");
+        ctx.fillStyle=gr;
+        ctx.beginPath(); ctx.arc(fl.x,fl.y,fl.r*2.6,0,6.2832); ctx.fill();
       }
+      for(var b=blooms.length-1;b>=0;b--){
+        var bl=blooms[b], btt=(now-bl.born)/bl.dur;
+        if(btt>=1){ blooms.splice(b,1); continue; }
+        var ba=bl.a0*(1-btt)*(1-btt), bg=ctx.createRadialGradient(bl.x,bl.y,0,bl.x,bl.y,bl.r);
+        bg.addColorStop(0,"rgba(255,238,198,"+ba.toFixed(3)+")");
+        bg.addColorStop(0.55,"rgba(240,214,160,"+(ba*0.45).toFixed(3)+")");
+        bg.addColorStop(1,"rgba(230,200,150,0)");
+        ctx.fillStyle=bg;
+        ctx.beginPath(); ctx.arc(bl.x,bl.y,bl.r,0,6.2832); ctx.fill();
+      }
+      ctx.lineCap="round";
+      ctx.globalCompositeOperation="lighter";
       for(var i=sparks.length-1;i>=0;i--){
         var s=sparks[i], t=now-s.born;
         if(t>s.dur){ sparks.splice(i,1); continue; }
-        var e=ease(t/0.7), rd=s.rt*e;
-        var sx=s.x+Math.cos(s.ang)*rd, sy=s.y+Math.sin(s.ang)*rd+s.sag*e*e;
-        var a2=1-t/s.dur; a2=a2*a2*(nyFwCalm?0.7:1);
-        ctx.globalAlpha=Math.min(1,a2*0.32);
-        ctx.fillStyle=s.col;
-        ctx.beginPath(); ctx.arc(sx,sy,s.r*2.4,0,6.2832); ctx.fill();
+        var damp=Math.exp(-s.k*dt);
+        s.px=s.x; s.py=s.y;
+        s.vx*=damp; s.vy=s.vy*damp+s.g*dt;
+        s.x+=s.vx*dt; s.y+=s.vy*dt;
+        var a2=Math.pow(1-t/s.dur,0.7)*(nyFwCalm?0.62:1);
+        /* the streak: a 6-12px trail behind the head, bright at the head
+           and fading to nothing at the tail */
+        var spd=Math.sqrt(s.vx*s.vx+s.vy*s.vy)||0.001;
+        var len=Math.min(12*dpr,Math.max(6*dpr,spd*0.018));
+        var ux=s.vx/spd, uy=s.vy/spd;
+        var tx=s.x-ux*len, ty=s.y-uy*len;
+        var mx=s.x-ux*len*0.45, my=s.y-uy*len*0.45;
+        ctx.strokeStyle=s.col;
+        ctx.globalAlpha=Math.min(1,a2*0.16); ctx.lineWidth=s.w*3;
+        ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(s.x,s.y); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,a2*0.5); ctx.lineWidth=s.w;
+        ctx.beginPath(); ctx.moveTo(tx,ty); ctx.lineTo(s.x,s.y); ctx.stroke();
+        ctx.globalAlpha=Math.min(1,a2*0.95);
+        ctx.beginPath(); ctx.moveTo(mx,my); ctx.lineTo(s.x,s.y); ctx.stroke();
+        /* the bright head */
         ctx.globalAlpha=Math.min(1,a2);
-        ctx.beginPath(); ctx.arc(sx,sy,s.r,0,6.2832); ctx.fill();
+        ctx.fillStyle="#fffdf4";
+        ctx.beginPath(); ctx.arc(s.x,s.y,Math.max(1*dpr,s.w*0.8),0,6.2832); ctx.fill();
       }
       ctx.globalAlpha=1;
+      ctx.globalCompositeOperation="source-over";
       /* it keeps going as long as the moment is on screen, and lets go
          once the gate is closed */
       if(nyGate&&nyGate.style.display!=="none"){ requestAnimationFrame(frame); }
