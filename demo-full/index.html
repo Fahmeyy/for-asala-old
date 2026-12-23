@@ -65,7 +65,7 @@ button{min-height:2rem;font:inherit}
 .scene:not(.letter-scene){
   transform:perspective(1400px) rotateY(var(--flip)) translateY(var(--flip-lift)) scale(var(--flip-scale));
 }
-#page1{--flip:0deg;--flip-lift:0px;--flip-scale:1;--shade:0}
+#page1{--flip:0deg;--flip-lift:0px;--flip-scale:1;--shade:0;--p3-shift:6.5%}
 .scene::before,.scene::after{
   content:"";position:absolute;inset:0;z-index:4;pointer-events:none;
 }
@@ -98,15 +98,38 @@ button{min-height:2rem;font:inherit}
 }
 #page1.opening .page-bg{opacity:.22;transform:scale(1.035)}
 /* The envelope image is opaque, and his "Open it" line ends at ~33.8% of
-   the frame height — so the wrap sits lower (top:38%) and only ever tilts
+   the frame height — so the wrap sits well below it and only ever tilts
    a degree and a half either way, never floating up or down, so nothing
-   ever creeps over the line above it. */
+   ever creeps over the line above it. --p3-shift moves the whole block
+   (title, Arabic line, envelope) down the frame together. */
 .envelope-wrap{
-  position:absolute;left:8%;top:38%;width:84%;aspect-ratio:1575/934;z-index:3;
+  position:absolute;left:4%;top:calc(38% + var(--p3-shift));width:92%;
+  aspect-ratio:1575/934;z-index:3;
   animation:envelopeTilt 5s ease-in-out infinite;will-change:transform;
   transition:transform .85s cubic-bezier(.22,.8,.3,1);
 }
-.envelope-wrap>img{width:100%;height:100%;display:block}
+/* the picture is an opaque rectangle of the same maroon: it is trimmed to
+   the envelope itself, so his gold frame behind it stays unbroken */
+.envelope-wrap>img{
+  width:100%;height:100%;display:block;position:relative;z-index:2;
+  clip-path:inset(24.6% 16.1% 7.0% 17.1%);
+}
+/* the envelope picture is an opaque rectangle, so the lift comes from a
+   soft shadow laid in behind the envelope's own body, and a thin warm
+   light on the top edge — no outline, no bevel */
+.envelope-wrap::after{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  left:16.5%;right:16.5%;top:26.5%;bottom:8.5%;
+  border-radius:5px;background:rgba(6,1,2,.62);
+  filter:blur(10px);transform:translateY(8px);
+}
+.envelope-wrap::before{
+  content:"";position:absolute;z-index:3;pointer-events:none;
+  left:17.1%;right:16.1%;top:25.1%;height:2.1%;
+  background:linear-gradient(180deg,rgba(255,242,208,.62) 0%,rgba(255,232,178,.30) 30%,rgba(255,226,166,.06) 62%,rgba(255,220,150,0) 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);
+}
 @keyframes envelopeTilt{
   0%,100%{transform:rotate(-1.4deg)}
   50%{transform:rotate(1.4deg)}
@@ -122,23 +145,44 @@ button{min-height:2rem;font:inherit}
    gets a soft gold halo and a metal sheen instead of a pulse, and a small
    potato peeks out from behind the bottom-right corner. */
 #page1 .p3-mask{
-  position:absolute;z-index:1;left:38%;top:30.5%;width:24%;height:4.4%;
+  position:absolute;z-index:1;left:30.5%;top:27.6%;width:39%;height:7.3%;
   background:#320b0f;transition:opacity .5s ease;
 }
+/* the artwork's own "HAPPY NEW YEAR" is masked out and the very same
+   pixels are re-shown lower down, so the title moves with the block
+   without being redrawn in another font */
+#page1 .p3-title{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  background-image:url(../assets/img-aad0e4dffe97.webp);
+  background-size:100% 100%;background-repeat:no-repeat;
+  clip-path:inset(27.9% 0 69.5% 0);
+  transform:translateY(var(--p3-shift));
+  transition:opacity .5s ease;
+}
+/* the date, low on the page like a signature, above the gold frame */
+#page1 .p3-date{
+  position:absolute;z-index:2;left:0;right:0;top:88.4%;margin:0;
+  text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;
+  font-size:clamp(9.5px,2.6vw,11.5px);line-height:1;
+  letter-spacing:.44em;text-indent:.44em;
+  color:rgba(233,210,156,.74);text-shadow:0 1px 5px rgba(0,0,0,.35);
+  transition:opacity .5s ease;
+}
 #page1 .p3-line{
-  position:absolute;z-index:2;left:4%;right:4%;top:30.4%;height:4.6%;margin:0;
+  position:absolute;z-index:2;left:4%;right:4%;top:calc(30.4% + var(--p3-shift));height:4.6%;margin:0;
   display:flex;align-items:center;justify-content:center;
   font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;
   font-size:clamp(11px,3vw,12.2px);line-height:1.2;letter-spacing:.01em;
   color:rgba(233,210,156,.84);text-shadow:0 1px 6px rgba(0,0,0,.4);
   transition:opacity .5s ease;
 }
-#page1.opening .p3-mask,#page1.opening .p3-line{opacity:0}
+#page1.opening .p3-mask,#page1.opening .p3-line,
+#page1.opening .p3-title,#page1.opening .p3-date{opacity:0}
 .p3-halo{
   position:absolute;left:50.1%;top:64.1%;width:26%;aspect-ratio:1;
   transform:translate(-50%,-50%);pointer-events:none;--k:1;
   background:radial-gradient(circle,rgba(244,214,140,0) 0 38%,rgba(244,214,140,.34) 54%,rgba(236,196,116,.14) 66%,rgba(236,196,116,0) 82%);
-  animation:p3HaloPulse 2.5s ease-in-out infinite;will-change:opacity,transform;
+  animation:p3HaloPulse 2.5s ease-in-out infinite;will-change:opacity,transform;z-index:3;
 }
 #page1.nudge .p3-halo{--k:1.45}
 @keyframes p3HaloPulse{
@@ -148,7 +192,7 @@ button{min-height:2rem;font:inherit}
 .p3-sheen{
   position:absolute;left:50.1%;top:64.1%;width:11.4%;aspect-ratio:1;
   transform:translate(-50%,-50%);border-radius:50%;overflow:hidden;
-  pointer-events:none;mix-blend-mode:screen;
+  pointer-events:none;mix-blend-mode:screen;z-index:4;
 }
 .p3-sheen::before{
   content:"";position:absolute;left:50%;top:-20%;width:38%;height:140%;
@@ -162,7 +206,7 @@ button{min-height:2rem;font:inherit}
   100%{transform:rotate(22deg) translateX(200%)}
 }
 .p3-potato{
-  position:absolute;left:74.2%;top:75.3%;width:17%;aspect-ratio:1;
+  position:absolute;z-index:6;left:74.2%;top:75.3%;width:17%;aspect-ratio:1;
   clip-path:polygon(0 50%,50% 50%,50% 0,100% 0,100% 100%,0 100%);
   pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));
 }
@@ -175,9 +219,34 @@ button{min-height:2rem;font:inherit}
   content:"";position:absolute;left:50%;top:0;width:14%;bottom:0;
   background:linear-gradient(90deg,rgba(24,4,8,.4),rgba(24,4,8,0));
 }
+/* her thumb pressing the wax: the seal gives inward for a moment */
+.p3-dent{
+  position:absolute;z-index:5;left:50.13%;top:64.08%;width:15.5%;aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;
+  transition:opacity .1s ease;
+  background:radial-gradient(circle at 50% 40%,rgba(18,3,6,.5) 0 24%,rgba(18,3,6,.26) 44%,rgba(18,3,6,0) 68%);
+}
+#page1.press .p3-dent{opacity:1}
 #page1 .sparkles i{
   width:.85em;height:.85em;color:transparent;background:var(--gold-light);
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+}
+/* four of the stars now and then throw a brief four-point glint */
+#page1 .sparkles i.glint{width:0;height:0;background:none;opacity:1;animation:none}
+#page1 .sparkles i.glint::before{
+  content:"";position:absolute;left:0;top:0;width:38px;height:38px;
+  transform:translate(-50%,-50%);opacity:0;
+  background:radial-gradient(circle,#fffdf0 0 10%,rgba(255,244,206,.62) 24%,rgba(255,226,160,0) 60%);
+  clip-path:polygon(50% 0%,53.2% 46.8%,100% 50%,53.2% 53.2%,50% 100%,46.8% 53.2%,0% 50%,46.8% 46.8%);
+  animation:p3Glint var(--gp,7s) ease-in-out infinite;
+  animation-delay:var(--gd,0s);
+  will-change:opacity,transform;
+}
+@keyframes p3Glint{
+  0%,86%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  89%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  92%{opacity:.9;transform:translate(-50%,-50%) scale(1.18)}
+  97%,100%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
 }
 
 .scene.bg-dark{background:#320b10}
@@ -204,7 +273,7 @@ button{min-height:2rem;font:inherit}
 }
 .tap:focus-visible{outline:2px solid var(--gold-light);outline-offset:-6px;border-radius:10px}
 /* the whole envelope is the target, not just the seal in the middle */
-#envelopeTap{left:8%;right:auto;top:38%;width:84%;height:auto;aspect-ratio:1575/934}
+#envelopeTap{left:4%;right:auto;top:calc(38% + var(--p3-shift));width:92%;height:auto;aspect-ratio:1575/934}
 
 /* Page 2: his letter, live — his torn paper, his heart seal, his serif,
    paragraphs appearing one by one as she scrolls, Arabic line at the end. */
@@ -1552,14 +1621,17 @@ button{min-height:2rem;font:inherit}
     <div class="page-frame">
       <img class="page-bg" src="../assets/img-aad0e4dffe97.webp" alt="" aria-hidden="true" fetchpriority="high" loading="eager" decoding="async">
       <div class="p3-mask" aria-hidden="true"></div>
+      <span class="p3-title" aria-hidden="true"></span>
       <p class="p3-line" id="p3Line" lang="ar" dir="rtl">دوسي على الظرف يا بطوطي</p>
       <div class="envelope-wrap" aria-hidden="true">
         <img src="../assets/img-6e9323d0beb1.png" alt="" fetchpriority="high" loading="eager" decoding="async">
         <span class="p3-halo" id="p3Halo"></span>
         <span class="p3-sheen"></span>
+        <span class="p3-dent" aria-hidden="true"></span>
         <span class="p3-potato" id="p3Potato"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="p3PotatoGrad" x1="16%" y1="6%" x2="84%" y2="98%"><stop offset="0%" stop-color="#f2dcb4"/><stop offset="45%" stop-color="#dcae73"/><stop offset="100%" stop-color="#ab7a3b"/></linearGradient></defs><path d="M12.2 16.2c5.8-3.6 17.6-4.2 22.8.4 5 4.4 4.4 13.4-1.2 18.4-5 4.5-15.8 4.5-21.4 0-5.6-4.5-6-15.2-.2-18.8z" fill="url(#p3PotatoGrad)" stroke="#7d5a2b" stroke-opacity=".38" stroke-width=".9"/><ellipse cx="15.4" cy="18.6" rx="1.7" ry="1.2" fill="#8a6134" opacity=".36"/><ellipse cx="31.6" cy="18" rx="1.3" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="24.4" cy="37.4" rx="1.4" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="35.4" cy="33.6" rx="1.1" ry=".9" fill="#8a6134" opacity=".3"/><ellipse cx="17.8" cy="26" rx="2.1" ry="2.5" fill="#3f2c18"/><ellipse cx="29.4" cy="25.6" rx="2.1" ry="2.5" fill="#3f2c18"/><circle cx="18.6" cy="25.1" r=".78" fill="#fff" opacity=".85"/><circle cx="30.2" cy="24.7" r=".78" fill="#fff" opacity=".85"/><path d="M18.8 31.4 Q23.4 35.9 28 31" fill="none" stroke="#3f2c18" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="13" cy="30" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><ellipse cx="34.2" cy="29.6" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><path class="ny-heart" d="M38 7.4c-1.5-2.2-4.8-1.4-4.8 1.2 0 2.4 3.3 4.3 4.8 5.6 1.5-1.3 4.8-3.2 4.8-5.6 0-2.6-3.3-3.4-4.8-1.2z" fill="#e2445c"/></svg></span>
       </div>
       <button class="tap" id="envelopeTap" aria-label="Open the envelope"></button>
+      <p class="p3-date">01.01.2027</p>
     </div>
   </section>
 
@@ -1809,7 +1881,7 @@ button{min-height:2rem;font:inherit}
        "Favorite person" title, film window, bow and cherries.
      - page 5: the empty burgundy around the title, photo and lines. */
   var safeStars={
-    page1:[[50,6],[7,10],[93,12],[6,22],[93,24],[4,74],[94,74],[7,85],[91,86],[18,95]],
+    page1:[[9,7],[50,13],[71,7.5],[89,15],[10,17],[88,33],[10,81],[33,92],[68,92.5],[89,83]],
     page3:[[3,3],[63,5],[68,11],[84,4],[93,9],[.7,44],[.7,64],[.7,84],[34,96.8],[54,96.8]],
     page5:[[14,7],[50,5.5],[86,7],[11,16],[89,16],[17,25.5],[83,25.5],[15,72],[85,72],[50,90]]
   };
@@ -1847,6 +1919,18 @@ button{min-height:2rem;font:inherit}
       s.style.setProperty("--tw",(1.3+Math.random()*1.9)+"s");
       s.style.animationDelay=(-Math.random()*3)+"s";
       box.appendChild(s);
+    }
+    if(safe&&safe===safeStars.page1){
+      /* four of page 1's stars glint now and then, staggered */
+      [1,4,7,9].forEach(function(gi,gn){
+        var g=document.createElement("i");
+        g.className="glint";
+        g.style.left=safe[gi][0]+"%";
+        g.style.top=safe[gi][1]+"%";
+        g.style.setProperty("--gp",(6.5+gn*1)+"s");
+        g.style.setProperty("--gd",(gn*1.6)+"s");
+        box.appendChild(g);
+      });
     }
     (scene.querySelector(".page-frame")||scene).appendChild(box);
   });
@@ -2233,6 +2317,10 @@ button{min-height:2rem;font:inherit}
   var envelopeSealed=false, envSealTimer=null, reachedLetter=false;
   function resetEnvelopeStage(){
     page1.classList.remove("opening");
+    page1.classList.remove("press");
+    if(p3PressTimer){ clearTimeout(p3PressTimer); p3PressTimer=null; }
+    var w=page1.querySelector(".envelope-wrap");
+    if(w){ w.style.transition=""; w.style.transform=""; w.style.animation=""; }
   }
   function sealEnvelope(){
     if(envSealTimer){ clearTimeout(envSealTimer); envSealTimer=null; }
@@ -2281,7 +2369,7 @@ button{min-height:2rem;font:inherit}
   /* page 3's nudge: if the envelope still has not been tapped four
      seconds after the page is properly on screen, the halo behind the
      seal leans a little brighter */
-  var p3NudgeTimer=null;
+  var p3NudgeTimer=null, p3PressTimer=null;
   function p3ArmNudge(){
     if(p3NudgeTimer||opened) return;
     p3NudgeTimer=setTimeout(function(){
@@ -2303,28 +2391,43 @@ button{min-height:2rem;font:inherit}
     p3io.observe(page1);
   }
   document.getElementById("envelopeTap").addEventListener("click",function(){
-    if(opened) return;
+    if(opened||p3PressTimer) return;
     p3ClearNudge();
     opened=true;
     /* this tap is the gesture that starts the song, and it is also
        the earliest safe moment to fetch the two finale notes */
     warmNotes();
     startMusic();
-    var frame=page1.querySelector(".page-frame").getBoundingClientRect();
-    burst(frame.left+frame.width*0.508,frame.top+frame.height*0.57,16);
-    page1.classList.add("opening");
-    openingTimer=setTimeout(function(){
-      openingTimer=null;
-      journeyReleased=true;
-      reachedLetter=false;
-      document.body.classList.remove("locked");
-      window.addEventListener("scroll",watchLetterGlide,{passive:true});
-      page2.scrollIntoView({behavior:reduced?"auto":"smooth"});
-      scheduleEnvSeal(1600); /* fallback if the glide is interrupted
-         or yields no scroll events: the envelope still seals away
-         and the letter becomes the top of the page */
-      setTimeout(function(){ page1.classList.remove("opening"); },1800);
-    },reduced?60:950);
+    /* her thumb pushing the wax: the seal gives inward for a moment,
+       then the flap lifts and the letter comes out as before */
+    var wrap=page1.querySelector(".envelope-wrap");
+    var now=getComputedStyle(wrap).transform;
+    wrap.style.animation="none";
+    wrap.style.transition="transform .18s cubic-bezier(.3,.7,.4,1)";
+    wrap.style.transform=(now&&now!=="none"?now+" ":"")+"scale(.984)";
+    page1.classList.add("press");
+    p3PressTimer=setTimeout(function(){
+      p3PressTimer=null;
+      page1.classList.remove("press");
+      wrap.style.transition="";
+      wrap.style.transform="";
+      wrap.style.animation="";
+      var frame=page1.querySelector(".page-frame").getBoundingClientRect();
+      burst(frame.left+frame.width*0.501,frame.top+frame.height*0.642,16);
+      page1.classList.add("opening");
+      openingTimer=setTimeout(function(){
+        openingTimer=null;
+        journeyReleased=true;
+        reachedLetter=false;
+        document.body.classList.remove("locked");
+        window.addEventListener("scroll",watchLetterGlide,{passive:true});
+        page2.scrollIntoView({behavior:reduced?"auto":"smooth"});
+        scheduleEnvSeal(1600); /* fallback if the glide is interrupted
+           or yields no scroll events: the envelope still seals away
+           and the letter becomes the top of the page */
+        setTimeout(function(){ page1.classList.remove("opening"); },1800);
+      },reduced?60:950);
+    },reduced?60:200);
   });
 
   /* teaser: scroll is locked until she taps, then glide to the
