@@ -1096,7 +1096,8 @@ button{min-height:2rem;font:inherit}
 #noteOverlay{
   position:fixed;inset:0;z-index:96;display:none;
   align-items:center;justify-content:center;
-  background:rgba(32,3,9,.62);
+  /* fully opaque, as he asked: nothing from the page behind shows through */
+  background:radial-gradient(120% 70% at 50% 0%,#560f20 0%,#480e1c 55%,#3d0a16 100%);
   opacity:0;transition:opacity .7s ease;
   touch-action:none;overscroll-behavior:none;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
@@ -2697,7 +2698,11 @@ button{min-height:2rem;font:inherit}
   (function nyInit(){
     if(!nyGate) return;
     if(nyFlag==="question"){ nyGate.style.display="none"; showQuestion(); return; }
-    if(nyFlag==="finale"){ nyGate.style.display="none"; startNotes(); return; }
+    if(nyFlag==="finale"){
+      nyGate.style.display="none";
+      try{ document.getElementById("finale").scrollIntoView({behavior:"auto"}); }catch(err){}
+      startNotes(); return;
+    }
     var left=NY_TARGET-Date.now();
     /* after midnight — or a clock we cannot trust (far behind):
        no counter at all, straight to the new-year moment */
