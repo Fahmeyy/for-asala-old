@@ -1191,6 +1191,10 @@ button{min-height:2rem;font:inherit}
 .ny-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
 .ny-stars span{position:absolute;color:var(--gold-light);opacity:0;animation:nyTwinkle 2.8s ease-in-out infinite}
 @keyframes nyTwinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:.95;transform:scale(1.18)}}
+/* the countdown's own stars: fewer, smaller, and a slow nine-second
+   breath instead of the new-year moment's quick twinkle */
+.ny-stars.soft span{animation:nyTwinkleSoft 9s ease-in-out infinite}
+@keyframes nyTwinkleSoft{0%,100%{opacity:.06;transform:scale(.78)}50%{opacity:.5;transform:scale(1.08)}}
 .ny-stage{position:relative;z-index:2;width:100%;max-width:560px;padding:0 24px}
 .ny-stage[hidden]{display:none}
 .ny-kicker{
@@ -1198,8 +1202,22 @@ button{min-height:2rem;font:inherit}
   letter-spacing:.34em;font-size:clamp(11px,3vw,13px);color:var(--gold-light);opacity:.92;
 }
 .ny-name{
-  margin:0 0 24px;font-family:"Playfair Display",serif;font-weight:600;
-  font-size:clamp(30px,9vw,46px);color:var(--cream);
+  margin:0 0 18px;font-family:"Playfair Display",serif;font-weight:600;
+  font-size:clamp(26px,8.2vw,44px);color:var(--cream);white-space:nowrap;
+}
+/* "my star" rides on the same line as the name, in the italic face the
+   page already uses for its small serif lines */
+.ny-star-word{
+  font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;
+  font-size:1.06em;color:var(--gold-light);margin-left:.06em;
+}
+/* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
+   size: in Amiri the medial haa and the ain flatten into the baseline and
+   the line misreads */
+.ny-line{
+  margin:0 0 22px;font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;direction:rtl;
+  font-size:clamp(15px,4.2vw,18px);line-height:1.9;letter-spacing:normal;word-spacing:normal;
+  color:rgba(245,236,219,.95);
 }
 .ny-clock{
   display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,2vw,14px);
@@ -1216,18 +1234,12 @@ button{min-height:2rem;font:inherit}
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
 }
 .ny-lab{
-  display:block;margin-top:7px;font-family:"Cormorant Garamond",serif;
-  letter-spacing:.14em;font-size:clamp(8.5px,2.3vw,10px);color:rgba(245,236,219,.6);
-}
-.ny-note{
-  /* Noto Sans Arabic for this one small line only: in Amiri (and in Naskh
-     generally) the medial haa of "لحد" and the ain of "العد" flatten into the
-     baseline at caption size, so the line misreads as "العدد ... لد". This
-     face keeps every letter distinct at 17px. Nothing else on the page
-     changes font. */
-  margin:0;font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;direction:rtl;
-  font-size:clamp(16px,4.6vw,19px);line-height:1.9;letter-spacing:normal;word-spacing:normal;
-  color:rgba(245,236,219,.95);
+  display:block;margin-top:7px;
+  /* Arabic labels: Noto Sans Arabic, no letter-spacing (tracking breaks
+     the joining), and a size that keeps every letter open at 320px */
+  font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;direction:rtl;
+  letter-spacing:normal;font-size:clamp(10.5px,3vw,12.5px);line-height:1.5;
+  color:rgba(245,236,219,.72);
 }
 .ny-big{
   margin:0 0 4px;font-family:"Playfair Display",serif;font-weight:600;
@@ -1359,14 +1371,14 @@ button{min-height:2rem;font:inherit}
   <canvas id="nyFw" aria-hidden="true"></canvas>
   <div class="ny-stage" id="nyCount">
     <p class="ny-kicker">HAPPY NEW YEAR</p>
-    <h2 class="ny-name">Asalla</h2>
+    <h2 class="ny-name">Asalla<span class="ny-star-word">, my star</span></h2>
+    <p class="ny-line" id="nyLine">لسه مستنيكي على أول السنة</p>
     <div class="ny-clock">
-      <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyH">--</span><span class="ny-lab">HOURS</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyM">--</span><span class="ny-lab">MINUTES</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyS">--</span><span class="ny-lab">SECONDS</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">يوم</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyH">--</span><span class="ny-lab">ساعة</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyM">--</span><span class="ny-lab">دقيقة</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyS">--</span><span class="ny-lab">ثانية</span></div>
     </div>
-    <p class="ny-note">العد التنازلي لحد 2027</p>
   </div>
   <div class="ny-stage" id="nyMoment" hidden>
     <p class="ny-kicker">01.01.2027</p>
@@ -2540,7 +2552,31 @@ button{min-height:2rem;font:inherit}
       nyOpenBtn=document.getElementById("nyOpen"),
       nyNums={d:document.getElementById("nyD"),h:document.getElementById("nyH"),
               m:document.getElementById("nyM"),s:document.getElementById("nyS")},
-      nyTimer=null, nyMomentShown=false;
+      nyLine=document.getElementById("nyLine"),
+      nyTimer=null, nyMomentShown=false, nyLineLastDay=null;
+
+  /* the twinkling star field: "soft" is the countdown's own — fewer,
+     smaller and much slower than the new-year moment's */
+  function nySetStars(soft){
+    if(!nyGate) return;
+    var layer=nyGate.querySelector(".ny-stars");
+    if(layer&&layer.classList.contains("soft")===!!soft) return;
+    if(layer) layer.remove();
+    layer=document.createElement("div");
+    layer.className="ny-stars"+(soft?" soft":"");
+    layer.setAttribute("aria-hidden","true");
+    var n=soft?16:20;
+    for(var i=0;i<n;i++){
+      var st=document.createElement("span");
+      st.textContent="\u2726";
+      st.style.left=(Math.random()*96+2)+"%";
+      st.style.top=(Math.random()*96+2)+"%";
+      st.style.fontSize=(soft?(5+Math.random()*5):(7+Math.random()*11)).toFixed(1)+"px";
+      st.style.animationDelay=(Math.random()*(soft?9:2.6)).toFixed(2)+"s";
+      layer.appendChild(st);
+    }
+    nyGate.insertBefore(layer,nyGate.firstChild);
+  }
 
   function nyPad(n){ return (n<10?"0":"")+n; }
 
@@ -2592,21 +2628,9 @@ button{min-height:2rem;font:inherit}
     if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
     if(nyCount) nyCount.hidden=true;
     if(nyMoment) nyMoment.hidden=false;
-    if(!nyGate.querySelector(".ny-stars")){
-      var layer=document.createElement("div");
-      layer.className="ny-stars";
-      layer.setAttribute("aria-hidden","true");
-      for(var i=0;i<20;i++){
-        var st=document.createElement("span");
-        st.textContent="\u2726";
-        st.style.left=(Math.random()*96+2)+"%";
-        st.style.top=(Math.random()*96+2)+"%";
-        st.style.fontSize=(7+Math.random()*11).toFixed(1)+"px";
-        st.style.animationDelay=(Math.random()*2.6).toFixed(2)+"s";
-        layer.appendChild(st);
-      }
-      nyGate.insertBefore(layer,nyGate.firstChild);
-    }
+    /* the new-year moment gets the fuller, quicker star field (this
+       also upgrades the countdown's soft one when it is on screen) */
+    nySetStars(false);
     if(withFireworks!==false) nyFireworks();
   }
 
@@ -2618,6 +2642,12 @@ button{min-height:2rem;font:inherit}
     if(nyNums.h) nyNums.h.textContent=nyPad(Math.floor(t%86400/3600));
     if(nyNums.m) nyNums.m.textContent=nyPad(Math.floor(t%3600/60));
     if(nyNums.s) nyNums.s.textContent=nyPad(t%60);
+    /* the Arabic line changes only on the last day (under 24 hours) */
+    var lastDay=left<86400000;
+    if(nyLine&&lastDay!==nyLineLastDay){
+      nyLineLastDay=lastDay;
+      nyLine.textContent=lastDay?"فاضل ساعات":"لسه مستنيكي على أول السنة";
+    }
   }
 
   function nyOpen(){
@@ -2746,6 +2776,7 @@ button{min-height:2rem;font:inherit}
       return;
     }
     nyGate.classList.add("in");
+    nySetStars(true);
     nyTick();
     nyTimer=setInterval(nyTick,250);
   })();
@@ -2811,7 +2842,7 @@ button{min-height:2rem;font:inherit}
       if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
       var left=NY_TARGET-Date.now();
       if(left<=0||left>400*86400000){ nyShowMoment(true); }
-      else{ nyTick(); nyTimer=setInterval(nyTick,250); }
+      else{ nySetStars(true); nyTick(); nyTimer=setInterval(nyTick,250); }
     }
     document.body.classList.add("locked");
     window.scrollTo({top:0,behavior:"instant"});
