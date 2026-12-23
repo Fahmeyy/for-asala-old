@@ -1202,21 +1202,23 @@ button{min-height:2rem;font:inherit}
   letter-spacing:.34em;font-size:clamp(11px,3vw,13px);color:var(--gold-light);opacity:.92;
 }
 .ny-name{
-  margin:0 0 18px;font-family:"Playfair Display",serif;font-weight:600;
-  font-size:clamp(26px,8.2vw,44px);color:var(--cream);white-space:nowrap;
+  /* the same face and the same cream as every other line on the page —
+     only the size sets the name apart */
+  margin:0 0 18px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;
+  font-size:clamp(32px,10.4vw,58px);color:var(--cream);white-space:nowrap;
 }
-/* "my star" rides on the same line as the name, in the italic face the
-   page already uses for its small serif lines */
+/* "my star" stays on the name's line, italic in the same family and the
+   same colour */
 .ny-star-word{
-  font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500;
-  font-size:1.06em;color:var(--gold-light);margin-left:.06em;
+  font-family:inherit;font-style:italic;font-weight:500;
+  font-size:1em;color:inherit;margin-left:.04em;
 }
 /* the Arabic line under the name — Noto Sans Arabic, never Amiri at this
    size: in Amiri the medial haa and the ain flatten into the baseline and
    the line misreads */
 .ny-line{
   margin:0 0 22px;font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;direction:rtl;
-  font-size:clamp(15px,4.2vw,18px);line-height:1.9;letter-spacing:normal;word-spacing:normal;
+  font-size:clamp(13.5px,3.9vw,17px);line-height:1.9;letter-spacing:normal;word-spacing:normal;
   color:rgba(245,236,219,.95);
 }
 .ny-clock{
@@ -1234,12 +1236,8 @@ button{min-height:2rem;font:inherit}
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
 }
 .ny-lab{
-  display:block;margin-top:7px;
-  /* Arabic labels: Noto Sans Arabic, no letter-spacing (tracking breaks
-     the joining), and a size that keeps every letter open at 320px */
-  font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;direction:rtl;
-  letter-spacing:normal;font-size:clamp(10.5px,3vw,12.5px);line-height:1.5;
-  color:rgba(245,236,219,.72);
+  display:block;margin-top:7px;font-family:"Cormorant Garamond",serif;
+  letter-spacing:.14em;font-size:clamp(9px,2.4vw,10.5px);color:rgba(245,236,219,.6);
 }
 .ny-big{
   margin:0 0 4px;font-family:"Playfair Display",serif;font-weight:600;
@@ -1372,12 +1370,12 @@ button{min-height:2rem;font:inherit}
   <div class="ny-stage" id="nyCount">
     <p class="ny-kicker">HAPPY NEW YEAR</p>
     <h2 class="ny-name">Asalla<span class="ny-star-word">, my star</span></h2>
-    <p class="ny-line" id="nyLine">لسه مستنيكي على أول السنة</p>
+    <p class="ny-line" id="nyLine">فاضل 8 أيام.. مستنيكي أول السنة متتأخريش</p>
     <div class="ny-clock">
-      <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">يوم</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyH">--</span><span class="ny-lab">ساعة</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyM">--</span><span class="ny-lab">دقيقة</span></div>
-      <div class="ny-cell"><span class="ny-num" id="nyS">--</span><span class="ny-lab">ثانية</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyD">--</span><span class="ny-lab">DAYS</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyH">--</span><span class="ny-lab">HOURS</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyM">--</span><span class="ny-lab">MINUTES</span></div>
+      <div class="ny-cell"><span class="ny-num" id="nyS">--</span><span class="ny-lab">SECONDS</span></div>
     </div>
   </div>
   <div class="ny-stage" id="nyMoment" hidden>
@@ -2553,7 +2551,7 @@ button{min-height:2rem;font:inherit}
       nyNums={d:document.getElementById("nyD"),h:document.getElementById("nyH"),
               m:document.getElementById("nyM"),s:document.getElementById("nyS")},
       nyLine=document.getElementById("nyLine"),
-      nyTimer=null, nyMomentShown=false, nyLineLastDay=null;
+      nyTimer=null, nyMomentShown=false, nyLineText=null;
 
   /* the twinkling star field: "soft" is the countdown's own — fewer,
      smaller and much slower than the new-year moment's */
@@ -2642,12 +2640,12 @@ button{min-height:2rem;font:inherit}
     if(nyNums.h) nyNums.h.textContent=nyPad(Math.floor(t%86400/3600));
     if(nyNums.m) nyNums.m.textContent=nyPad(Math.floor(t%3600/60));
     if(nyNums.s) nyNums.s.textContent=nyPad(t%60);
-    /* the Arabic line changes only on the last day (under 24 hours) */
-    var lastDay=left<86400000;
-    if(nyLine&&lastDay!==nyLineLastDay){
-      nyLineLastDay=lastDay;
-      nyLine.textContent=lastDay?"فاضل ساعات":"لسه مستنيكي على أول السنة";
-    }
+    /* the waiting line follows the time left: whole days while a day or
+       more remains, whole hours (dropping every hour) on the last day */
+    var txt=left<86400000
+      ? "فاضل "+Math.floor(left/3600000)+" ساعة.. مستنيكي آخر السنة متتأخريش"
+      : "فاضل "+Math.floor(left/86400000)+" أيام.. مستنيكي أول السنة متتأخريش";
+    if(nyLine&&txt!==nyLineText){ nyLineText=txt; nyLine.textContent=txt; }
   }
 
   function nyOpen(){
