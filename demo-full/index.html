@@ -2698,11 +2698,11 @@ button{min-height:2rem;font:inherit}
       if(el-lastBurst>nextGap){
         lastBurst=el;
         nextGap=nyFwCalm?(5.2+Math.random()*2.6):(2.9+Math.random()*1.7);
-        /* keep the middle of the screen for the words and the button:
-           most bursts come from the sides, a few low and centred */
-        var bx=Math.random(), by;
-        if(Math.random()<0.3){ bx=0.3+Math.random()*0.4; by=0.42+Math.random()*0.22; }
-        else{ bx=bx<0.5?(0.05+Math.random()*0.3):(0.65+Math.random()*0.3); by=0.09+Math.random()*0.42; }
+        /* the middle band holds the words and the button, so every burst
+           opens either above them or well below them, at a new place */
+        var bx=0.06+Math.random()*0.88, by;
+        if(Math.random()<0.55){ by=0.05+Math.random()*0.29; }
+        else{ by=0.70+Math.random()*0.24; }
         burst(bx*nyFw.width,by*nyFw.height);
       }
       /* the soft bloom where a burst opened */
