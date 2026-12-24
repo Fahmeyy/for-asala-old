@@ -360,6 +360,21 @@ button{min-height:2rem;font:inherit}
   font-family:"Amiri",serif;font-weight:700;
   font-size:clamp(19px,5vw,22px);line-height:1.7;color:#6d1220;margin:0;text-align:center;
 }
+/* Page 4: a quiet hint that the letter keeps going — one thin gold
+   chevron drifting a few pixels down and back, faint enough to read as a
+   hint and never as a control. It is there while there is still letter
+   below, and gone before the closing line comes up. */
+.p2-hint{
+  position:fixed;left:50%;bottom:10px;z-index:6;
+  width:24px;height:14px;margin-left:-12px;
+  color:#a8802f;opacity:0;pointer-events:none;
+  transition:opacity .45s ease;
+  filter:drop-shadow(0 1px 2px rgba(42,5,13,.22));
+}
+.p2-hint.show{opacity:.5}
+.p2-hint svg{display:block;width:100%;height:100%;animation:p2HintDrift 2.8s ease-in-out infinite}
+@keyframes p2HintDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
+@media (prefers-reduced-motion: reduce){.p2-hint svg{animation:none}}
 
 /* Page 3: his collage as the backdrop, with the printed strip removed
    (note paper extended over it) so only the live film window shows: the track inside is taller than the window and rolls
@@ -1637,6 +1652,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   </div>
 </div>
 <div id="progress"></div>
+<div class="p2-hint" id="p2Hint" aria-hidden="true"><svg viewBox="0 0 26 15" fill="none" aria-hidden="true"><path d="M2.6 2.4 L13 11.6 L23.4 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <audio id="songAudio" preload="none" loop></audio>
 
 <main>
@@ -2139,10 +2155,24 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       scene.style.setProperty("--shade",(0.38*(1-eased)).toFixed(3));
     });
   }
+  /* page 4's scroll hint: on the letter, only while the letter still
+     runs below the fold, and gone the moment its closing lines arrive —
+     so it never sits over the last lines or the closing line */
+  var p2Hint=document.getElementById("p2Hint"),
+      p2Scene=document.getElementById("page2"),
+      p2Body=p2Scene?p2Scene.querySelector(".letter-body"):null;
+  function p2HintTick(){
+    if(!p2Hint||!p2Scene) return;
+    var r=p2Scene.getBoundingClientRect(), vh=window.innerHeight;
+    var onLetter=r.top<vh*0.65&&r.bottom>vh*0.3;
+    var bodyBottom=p2Body?p2Body.getBoundingClientRect().bottom:r.bottom;
+    p2Hint.classList.toggle("show", onLetter&&(bodyBottom-vh)>26);
+  }
   function onScroll(){
     var max=document.documentElement.scrollHeight-window.innerHeight;
     progress.style.width=(max>0?(window.scrollY/max)*100:0)+"%";
     updateFlip();
+    p2HintTick();
     ticking=false;
   }
   window.addEventListener("scroll",function(){
