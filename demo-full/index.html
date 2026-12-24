@@ -749,6 +749,32 @@ button{min-height:2rem;font:inherit}
   from{transform:scale(1)}
   to{transform:scale(1.018)}
 }
+/* the shutter: a short warm flash over the photo itself (the frame clips it,
+   so it never becomes a full-screen white), and the picture settling from a
+   hair larger than its frame down to rest */
+.bt-flash{
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:radial-gradient(120% 92% at 50% 46%,
+    rgba(255,255,255,.96) 0%,
+    rgba(255,251,238,.80) 40%,
+    rgba(255,246,224,.38) 72%,
+    rgba(255,246,224,0) 100%);
+}
+.scene.in .bt-flash{animation:btFlash .65s ease-out .3s both}
+@keyframes btFlash{
+  0%{opacity:0}
+  23%{opacity:.75}
+  100%{opacity:0}
+}
+.scene.in .backthen-photo img{animation:btSettle .95s cubic-bezier(.22,.8,.3,1) .3s both}
+@keyframes btSettle{
+  from{transform:scale(1.03)}
+  to{transform:scale(1)}
+}
+@media (prefers-reduced-motion: reduce){
+  .scene.in .bt-flash{animation:none;opacity:0}
+  .scene.in .backthen-photo img{animation:none;transform:none}
+}
 .backthen-photo img{
   width:100%;height:100%;display:block;object-fit:contain;
   /* the memory starts faded and old… */
@@ -1811,6 +1837,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       <h2 class="backthen-title">BACK THEN</h2>
       <figure class="backthen-photo">
         <img src="../assets/img-d88e959c901b.png" alt="Back then — their first photo together, his white t-shirt and her pink scarf and white top." loading="lazy" decoding="async">
+        <span class="bt-flash" aria-hidden="true"></span>
       </figure>
       <p class="backthen-text">
         <span class="bt-line">no plans that day, no idea what was starting.</span>
