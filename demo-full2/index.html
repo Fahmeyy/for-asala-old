@@ -103,7 +103,7 @@ button{min-height:2rem;font:inherit}
    ever creeps over the line above it. --p3-shift moves the whole block
    (title, Arabic line, envelope) down the frame together. */
 .envelope-wrap{
-  position:absolute;left:4%;top:calc(38% + var(--p3-shift));width:92%;
+  position:absolute;left:4%;top:calc(35.7% + var(--p3-shift));width:92%;
   aspect-ratio:1575/934;z-index:3;
   animation:envelopeTilt 5s ease-in-out infinite;will-change:transform;
   transition:transform .85s cubic-bezier(.22,.8,.3,1);
@@ -142,8 +142,7 @@ button{min-height:2rem;font:inherit}
 
 /* Page 3: the artwork's own "Open it" line is covered with a patch of the
    same flat maroon, and one quiet Arabic line takes its place; the seal
-   gets a soft gold halo and a metal sheen instead of a pulse, and a small
-   potato peeks out from behind the bottom-right corner. */
+   gets a soft gold halo and a metal sheen instead of a pulse. */
 #page1 .p3-mask{
   position:absolute;z-index:1;left:30.5%;top:27.6%;width:39%;height:7.3%;
   background:#320b0f;transition:opacity .5s ease;
@@ -172,7 +171,7 @@ button{min-height:2rem;font:inherit}
   position:absolute;z-index:2;left:4%;right:4%;top:calc(30.4% + var(--p3-shift));height:4.6%;margin:0;
   display:flex;align-items:center;justify-content:center;
   font-family:"Noto Sans Arabic","Amiri",serif;font-weight:500;
-  font-size:clamp(11px,3vw,12.2px);line-height:1.2;letter-spacing:.01em;
+  font-size:clamp(13px,3.5vw,14px);line-height:1.2;letter-spacing:.01em;
   color:rgba(233,210,156,.84);text-shadow:0 1px 6px rgba(0,0,0,.4);
   transition:opacity .5s ease;
 }
@@ -204,20 +203,6 @@ button{min-height:2rem;font:inherit}
   0%{transform:rotate(22deg) translateX(-200%)}
   42%{transform:rotate(22deg) translateX(200%)}
   100%{transform:rotate(22deg) translateX(200%)}
-}
-.p3-potato{
-  position:absolute;z-index:6;left:74.2%;top:75.3%;width:17%;aspect-ratio:1;
-  clip-path:polygon(0 50%,50% 50%,50% 0,100% 0,100% 100%,0 100%);
-  pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));
-}
-.p3-potato svg{width:100%;height:100%;display:block}
-.p3-potato::after{
-  content:"";position:absolute;left:0;right:0;top:50%;height:16%;
-  background:linear-gradient(180deg,rgba(24,4,8,.45),rgba(24,4,8,0));
-}
-.p3-potato::before{
-  content:"";position:absolute;left:50%;top:0;width:14%;bottom:0;
-  background:linear-gradient(90deg,rgba(24,4,8,.4),rgba(24,4,8,0));
 }
 /* her thumb pressing the wax: the seal gives inward for a moment */
 .p3-dent{
@@ -273,7 +258,7 @@ button{min-height:2rem;font:inherit}
 }
 .tap:focus-visible{outline:2px solid var(--gold-light);outline-offset:-6px;border-radius:10px}
 /* the whole envelope is the target, not just the seal in the middle */
-#envelopeTap{left:4%;right:auto;top:calc(38% + var(--p3-shift));width:92%;height:auto;aspect-ratio:1575/934}
+#envelopeTap{left:4%;right:auto;top:calc(35.7% + var(--p3-shift));width:92%;height:auto;aspect-ratio:1575/934}
 
 /* Page 2: his letter, live — his torn paper, his heart seal, his serif,
    paragraphs appearing one by one as she scrolls, Arabic line at the end. */
@@ -360,22 +345,6 @@ button{min-height:2rem;font:inherit}
   font-family:"Amiri",serif;font-weight:700;
   font-size:clamp(19px,5vw,22px);line-height:1.7;color:#6d1220;margin:0;text-align:center;
 }
-/* Page 4: a quiet hint that the letter keeps going — one thin gold
-   chevron drifting a few pixels down and back, faint enough to read as a
-   hint and never as a control. It is there while there is still letter
-   below, and gone before the closing line comes up. */
-.p2-hint{
-  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:6;
-  width:28px;height:16px;margin-left:-14px;
-  color:#4a0f18;opacity:0;pointer-events:none;
-  transition:opacity .45s ease;
-  filter:drop-shadow(0 1px 2px rgba(42,5,13,.38)) drop-shadow(0 0 3px rgba(255,250,238,.55));
-}
-.p2-hint.show{opacity:.9}
-.p2-hint svg{display:block;width:100%;height:100%;animation:p2HintDrift 2.8s ease-in-out infinite}
-@keyframes p2HintDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
-@media (prefers-reduced-motion: reduce){.p2-hint svg{animation:none}}
-
 /* Page 3: his collage as the backdrop, with the printed strip removed
    (note paper extended over it) so only the live film window shows: the track inside is taller than the window and rolls
    slowly up and down through it like a real film strip, sprocket holes and
@@ -1527,7 +1496,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
 .ny-open{
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   min-width:220px;min-height:60px;padding:0 30px;
-  font-family:"Cormorant Garamond",serif;font-weight:600;font-size:clamp(18px,5.3vw,21px);
+  font-family:"Amiri","Cormorant Garamond",serif;font-weight:700;font-size:clamp(20px,5.7vw,23px);
   letter-spacing:.01em;line-height:1;
   border-radius:999px;border:1.5px solid rgba(201,164,92,.85);color:#4a0d18;cursor:pointer;
   background:linear-gradient(180deg,#f4e3b4 0%,#e6c98a 58%,#d9ba7c 100%);
@@ -1705,7 +1674,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   </div>
 </div>
 <div id="progress"></div>
-<div class="p2-hint" id="p2Hint" aria-hidden="true"><svg viewBox="0 0 26 15" fill="none" aria-hidden="true"><path d="M2.6 2.4 L13 11.6 L23.4 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <audio id="songAudio" preload="none" loop></audio>
 
 <main>
@@ -1731,7 +1699,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
         <span class="p3-halo" id="p3Halo"></span>
         <span class="p3-sheen"></span>
         <span class="p3-dent" aria-hidden="true"></span>
-        <span class="p3-potato" id="p3Potato"><svg viewBox="0 0 48 48" width="100%" height="100%" aria-hidden="true"><defs><linearGradient id="p3PotatoGrad" x1="16%" y1="6%" x2="84%" y2="98%"><stop offset="0%" stop-color="#f2dcb4"/><stop offset="45%" stop-color="#dcae73"/><stop offset="100%" stop-color="#ab7a3b"/></linearGradient></defs><path d="M12.2 16.2c5.8-3.6 17.6-4.2 22.8.4 5 4.4 4.4 13.4-1.2 18.4-5 4.5-15.8 4.5-21.4 0-5.6-4.5-6-15.2-.2-18.8z" fill="url(#p3PotatoGrad)" stroke="#7d5a2b" stroke-opacity=".38" stroke-width=".9"/><ellipse cx="15.4" cy="18.6" rx="1.7" ry="1.2" fill="#8a6134" opacity=".36"/><ellipse cx="31.6" cy="18" rx="1.3" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="24.4" cy="37.4" rx="1.4" ry="1" fill="#8a6134" opacity=".32"/><ellipse cx="35.4" cy="33.6" rx="1.1" ry=".9" fill="#8a6134" opacity=".3"/><ellipse cx="17.8" cy="26" rx="2.1" ry="2.5" fill="#3f2c18"/><ellipse cx="29.4" cy="25.6" rx="2.1" ry="2.5" fill="#3f2c18"/><circle cx="18.6" cy="25.1" r=".78" fill="#fff" opacity=".85"/><circle cx="30.2" cy="24.7" r=".78" fill="#fff" opacity=".85"/><path d="M18.8 31.4 Q23.4 35.9 28 31" fill="none" stroke="#3f2c18" stroke-width="1.9" stroke-linecap="round"/><ellipse cx="13" cy="30" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><ellipse cx="34.2" cy="29.6" rx="2.3" ry="1.6" fill="#d97a6e" opacity=".42"/><path class="ny-heart" d="M38 7.4c-1.5-2.2-4.8-1.4-4.8 1.2 0 2.4 3.3 4.3 4.8 5.6 1.5-1.3 4.8-3.2 4.8-5.6 0-2.6-3.3-3.4-4.8-1.2z" fill="#e2445c"/></svg></span>
       </div>
       <button class="tap" id="envelopeTap" aria-label="Open the envelope"></button>
       <p class="p3-date">01.01.2027</p>
@@ -2266,32 +2233,10 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       scene.style.setProperty("--shade",(0.38*(1-eased)).toFixed(3));
     });
   }
-  /* page 4's scroll hint: on the letter, only while the letter still
-     runs below the fold, and gone the moment its closing lines arrive —
-     so it never sits over the last lines or the closing line */
-  var p2Hint=document.getElementById("p2Hint"),
-      p2Scene=document.getElementById("page2"),
-      p2Body=p2Scene?p2Scene.querySelector(".letter-body"):null;
-  function p2HintTick(){
-    if(!p2Hint||!p2Scene) return;
-    /* Anchor to what the phone actually shows. A fixed bottom: sits behind
-       the URL bar on Android, so the hint is placed from the visual viewport
-       itself: 24px above its bottom edge, centred. */
-    var vv=window.visualViewport, vh=vv?vv.height:window.innerHeight;
-    if(vv){ p2Hint.style.bottom="auto"; p2Hint.style.top=Math.round(vv.offsetTop+vh-40)+"px"; }
-    /* On the letter while the letter fills the middle of the screen. */
-    var r=p2Scene.getBoundingClientRect();
-    var onLetter=r.top<=vh*0.5&&r.bottom>=vh*0.5;
-    /* Visible as soon as the letter is up; gone once he scrolls down, and
-       back again when he returns to the top of the letter. */
-    var scrolled=(-r.top)>40;
-    p2Hint.classList.toggle("show", onLetter&&!scrolled);
-  }
   function onScroll(){
     var max=document.documentElement.scrollHeight-window.innerHeight;
     progress.style.width=(max>0?(window.scrollY/max)*100:0)+"%";
     updateFlip();
-    p2HintTick();
     ticking=false;
   }
   window.addEventListener("scroll",function(){
@@ -2300,10 +2245,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   window.addEventListener("resize",function(){
     if(!ticking){ ticking=true; requestAnimationFrame(onScroll); }
   },{passive:true});
-  if(window.visualViewport){
-    window.visualViewport.addEventListener("resize",p2HintTick,{passive:true});
-    window.visualViewport.addEventListener("scroll",p2HintTick,{passive:true});
-  }
   onScroll();
 
   /* page 10: a gold light travels his exact road to his heart; on first
