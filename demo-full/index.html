@@ -1312,6 +1312,13 @@ button{min-height:2rem;font:inherit}
    pages can never be visible at once — not even for a frame */
 html.ny-lock main{visibility:hidden}
 #nyGate .ny-stage,#nyGate .ny-stars,#nyGate #nyFrame{transition:opacity .42s ease}
+/* the gate's own maroon is on screen from the very first paint, so the
+   load never shows the page underneath — its contents fade in on top */
+html.ny-lock #nyGate{opacity:1}
+html.ny-lock #nyGate .ny-stage,html.ny-lock #nyGate .ny-stars,html.ny-lock #nyGate #nyFrame{opacity:0}
+html.ny-lock #nyGate.in:not(.gone) .ny-stage,
+html.ny-lock #nyGate.in:not(.gone) .ny-stars,
+html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
 #nyGate.gone .ny-stage,#nyGate.gone .ny-stars,#nyGate.gone #nyFrame{opacity:0}
 /* the envelope page's gold frame, taken from its artwork pixel for pixel,
    sitting on the zero screen at the same box, inset and scale */
