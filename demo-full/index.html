@@ -986,7 +986,12 @@ button{min-height:2rem;font:inherit}
    set inside the gold frame on cream; a gold light travels his road to
    his heart, the heart pulses with a soft halo, and the closing lines
    fade in below the artwork. */
-.final-scene{background:#f6efe0}
+.final-scene{
+  background:#f6efe0;
+  /* the artwork is wider now, so the card grows a little to keep the
+     closing lines clear of the drawing's bottom edge */
+  height:calc(min(100vw,560px)*1.988);
+}
 .final-page{
   position:absolute;inset:1.5% 2.6%;z-index:3;
   border:1px solid rgba(185,138,62,.8);
@@ -1067,7 +1072,7 @@ button{min-height:2rem;font:inherit}
   75%,100%{transform:translate(-50%,-50%) scale(1.55);opacity:0}
 }
 .final-closing{
-  position:absolute;left:4%;right:4%;top:82.6%;z-index:4;text-align:center;
+  position:absolute;left:4%;right:4%;top:calc(min(100vw,560px)*1.635);z-index:4;text-align:center;
 }
 .final-closing p{opacity:0;transform:translateY(16px);filter:blur(5px);
   transition:opacity 1.1s ease,transform 1.1s cubic-bezier(.22,.8,.3,1),filter 1.1s ease}
