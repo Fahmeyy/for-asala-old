@@ -2163,7 +2163,12 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       p2Body=p2Scene?p2Scene.querySelector(".letter-body"):null;
   function p2HintTick(){
     if(!p2Hint||!p2Scene) return;
-    var r=p2Scene.getBoundingClientRect(), vh=window.innerHeight;
+    /* anchor to what the phone actually shows: the visual viewport shrinks
+       when the URL bar or keyboard is up, and a fixed bottom: would then sit
+       behind it. */
+    var vv=window.visualViewport, vh=vv?vv.height:window.innerHeight;
+    if(vv){ p2Hint.style.bottom="auto"; p2Hint.style.top=Math.round(vv.offsetTop+vh-40)+"px"; }
+    var r=p2Scene.getBoundingClientRect();
     var onLetter=r.top<vh*0.65&&r.bottom>vh*0.3;
     var bodyBottom=p2Body?p2Body.getBoundingClientRect().bottom:r.bottom;
     p2Hint.classList.toggle("show", onLetter&&(bodyBottom-vh)>26);
@@ -2181,6 +2186,10 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   window.addEventListener("resize",function(){
     if(!ticking){ ticking=true; requestAnimationFrame(onScroll); }
   },{passive:true});
+  if(window.visualViewport){
+    window.visualViewport.addEventListener("resize",p2HintTick,{passive:true});
+    window.visualViewport.addEventListener("scroll",p2HintTick,{passive:true});
+  }
   onScroll();
 
   /* page 10: a gold light travels his exact road to his heart; on first
