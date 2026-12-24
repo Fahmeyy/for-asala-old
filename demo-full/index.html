@@ -1006,7 +1006,14 @@ button{min-height:2rem;font:inherit}
   opacity:0;will-change:transform,opacity;
 }
 .scene.in .final-art{animation:btPhotoIn 1.3s cubic-bezier(.22,.8,.3,1) .2s both}
-.final-art>img{width:100%;height:100%;display:block}
+.final-art>img{
+  width:100%;height:100%;display:block;
+  /* his artwork is drawn on a flat light grey. The #artPaper filter
+     lifts that grey just past the page cream and keeps whichever is
+     darker, so the drawing's paper becomes the page's own cream and no
+     grey rectangle is left around it. */
+  filter:url(#artPaper);
+}
 .road-svg{
   position:absolute;inset:0;width:100%;height:100%;z-index:3;
   /* clipped to his artwork: the light can never spill outside the
@@ -1883,6 +1890,14 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       <div class="final-art">
         <img src="../assets/img-7b65cbc1b837.webp" alt="Do you have a map? Because I keep getting lost in your eyes. A winding road ending in a burgundy heart." loading="lazy" decoding="async">
         <svg class="road-svg" viewBox="0 0 1000 1778" aria-hidden="true">
+          <defs>
+            <!-- turns the artwork's flat grey paper into the page cream -->
+            <filter id="artPaper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+              <feColorMatrix type="matrix" values="1.09 0 0 0 0  0 1.09 0 0 0  0 0 1.09 0 0  0 0 0 1 0" result="lift"/>
+              <feFlood flood-color="#f6efe0" result="cream"/>
+              <feBlend in="lift" in2="cream" mode="darken"/>
+            </filter>
+          </defs>
           <path class="road-trail" id="roadTrail" d=""/>
           <circle class="road-dot" id="roadDot" r="20" cx="-60" cy="-60"/>
         </svg>
