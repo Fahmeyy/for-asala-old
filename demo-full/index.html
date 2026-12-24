@@ -375,6 +375,27 @@ button{min-height:2rem;font:inherit}
 .p2-hint svg{display:block;width:100%;height:100%;animation:p2HintDrift 2.8s ease-in-out infinite}
 @keyframes p2HintDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion: reduce){.p2-hint svg{animation:none}}
+/* The paper's bottom stretch dissolves into the page colour, so the edge
+   reads as "the letter goes on" instead of a hard cut — and the hint sits
+   inside that fade, never on a legible line. Shown and hidden with the
+   hint itself, so the closing lines arrive on clean paper. */
+.p2-fade{
+  position:fixed;left:0;right:0;bottom:0;z-index:5;
+  height:78px;pointer-events:none;opacity:0;
+  transition:opacity .45s ease;
+  background:linear-gradient(to bottom,
+    rgba(37,5,11,0) 0%,
+    rgba(37,5,11,.07) 15%,
+    rgba(37,5,11,.20) 30%,
+    rgba(37,5,11,.38) 44%,
+    rgba(37,5,11,.58) 56%,
+    rgba(37,5,11,.74) 64%,
+    rgba(37,5,11,.90) 70%,
+    rgba(37,5,11,.97) 76%,
+    rgba(37,5,11,1) 84%,
+    rgba(37,5,11,1) 100%);
+}
+.p2-fade.show{opacity:1}
 
 /* Page 3: his collage as the backdrop, with the printed strip removed
    (note paper extended over it) so only the live film window shows: the track inside is taller than the window and rolls
@@ -1652,6 +1673,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   </div>
 </div>
 <div id="progress"></div>
+<div class="p2-fade" id="p2Fade" aria-hidden="true"></div>
 <div class="p2-hint" id="p2Hint" aria-hidden="true"><svg viewBox="0 0 26 15" fill="none" aria-hidden="true"><path d="M2.6 2.4 L13 11.6 L23.4 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <audio id="songAudio" preload="none" loop></audio>
 
@@ -2159,6 +2181,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
      runs below the fold, and gone the moment its closing lines arrive —
      so it never sits over the last lines or the closing line */
   var p2Hint=document.getElementById("p2Hint"),
+      p2Fade=document.getElementById("p2Fade"),
       p2Scene=document.getElementById("page2"),
       p2Body=p2Scene?p2Scene.querySelector(".letter-body"):null;
   function p2HintTick(){
@@ -2166,7 +2189,9 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     var r=p2Scene.getBoundingClientRect(), vh=window.innerHeight;
     var onLetter=r.top<vh*0.65&&r.bottom>vh*0.3;
     var bodyBottom=p2Body?p2Body.getBoundingClientRect().bottom:r.bottom;
-    p2Hint.classList.toggle("show", onLetter&&(bodyBottom-vh)>26);
+    var on=onLetter&&(bodyBottom-vh)>26;
+    p2Hint.classList.toggle("show", on);
+    if(p2Fade) p2Fade.classList.toggle("show", on);
   }
   function onScroll(){
     var max=document.documentElement.scrollHeight-window.innerHeight;
