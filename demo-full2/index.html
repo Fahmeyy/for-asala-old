@@ -365,13 +365,13 @@ button{min-height:2rem;font:inherit}
    hint and never as a control. It is there while there is still letter
    below, and gone before the closing line comes up. */
 .p2-hint{
-  position:fixed;left:50%;bottom:10px;z-index:6;
-  width:24px;height:14px;margin-left:-12px;
-  color:#a8802f;opacity:0;pointer-events:none;
+  position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;
+  width:28px;height:16px;margin-left:-14px;
+  color:#4a0f18;opacity:0;pointer-events:none;
   transition:opacity .45s ease;
-  filter:drop-shadow(0 1px 2px rgba(42,5,13,.22));
+  filter:drop-shadow(0 1px 2px rgba(42,5,13,.38)) drop-shadow(0 0 3px rgba(255,250,238,.55));
 }
-.p2-hint.show{opacity:.5}
+.p2-hint.show{opacity:.9}
 .p2-hint svg{display:block;width:100%;height:100%;animation:p2HintDrift 2.8s ease-in-out infinite}
 @keyframes p2HintDrift{0%,100%{transform:translateY(0)}50%{transform:translateY(5px)}}
 @media (prefers-reduced-motion: reduce){.p2-hint svg{animation:none}}
@@ -1652,7 +1652,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   </div>
 </div>
 <div id="progress"></div>
-<div class="p2-hint" id="p2Hint" aria-hidden="true"><svg viewBox="0 0 26 15" fill="none" aria-hidden="true"><path d="M2.6 2.4 L13 11.6 L23.4 2.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div class="p2-hint" id="p2Hint" aria-hidden="true"><svg viewBox="0 0 26 15" fill="none" aria-hidden="true"><path d="M2.6 2.4 L13 11.6 L23.4 2.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <audio id="songAudio" preload="none" loop></audio>
 
 <main>
