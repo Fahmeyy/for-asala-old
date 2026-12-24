@@ -991,14 +991,6 @@ button{min-height:2rem;font:inherit}
   position:absolute;inset:1.5% 2.6%;z-index:3;
   border:1px solid rgba(185,138,62,.8);
   box-shadow:inset 0 0 0 4px #f6efe0,inset 0 0 0 5px rgba(185,138,62,.4);
-  /* the artwork bleeds to the page edges, so it is clipped by the page */
-  overflow:hidden;
-}
-/* the page's own thin gold inner line, drawn over the artwork that now
-   runs underneath it, so the frame looks exactly as it did */
-.final-page::after{
-  content:"";position:absolute;inset:0;z-index:6;pointer-events:none;
-  box-shadow:inset 0 0 0 4px #f6efe0,inset 0 0 0 5px rgba(185,138,62,.4);
 }
 .final-corner{
   position:absolute;z-index:4;color:#b98a3e;font-style:normal;line-height:1;
@@ -1010,32 +1002,16 @@ button{min-height:2rem;font:inherit}
 .final-corner.c3{left:2.2%;bottom:1.1%}
 .final-corner.c4{right:2.2%;bottom:1.1%}
 .final-art{
-  /* edge to edge: the artwork takes the whole page width and runs up
-     past the top edge (clipped by the page), so no cream margin is left
-     around it. Its bottom sits just above the closing lines. */
-  position:absolute;left:0;right:0;bottom:18%;
+  position:absolute;left:12%;top:4.2%;width:76%;aspect-ratio:1875/3334;
   opacity:0;will-change:transform,opacity;
 }
 .scene.in .final-art{animation:btPhotoIn 1.3s cubic-bezier(.22,.8,.3,1) .2s both}
-.final-art>img{
-  width:100%;height:auto;display:block;
-  /* his artwork is drawn on a flat light grey. The #artPaper filter
-     lifts that grey just past the page cream and keeps whichever is
-     darker, so the drawing's paper becomes the page's own cream and no
-     grey rectangle is left around it. */
-  filter:url(#artPaper);
-}
+.final-art>img{width:100%;height:100%;display:block}
 .road-svg{
   position:absolute;inset:0;width:100%;height:100%;z-index:3;
   /* clipped to his artwork: the light can never spill outside the
      drawing onto the cream margin, at either end of the road */
   overflow:hidden;pointer-events:none;
-}
-.road-join-casing{fill:none;stroke:#f2ede7;stroke-width:88;stroke-linecap:round}
-.road-join{fill:none;stroke:#424340;stroke-width:80;stroke-linecap:round}
-.road-join-dash{
-  fill:none;stroke:#fffdf8;stroke-width:12;stroke-linecap:round;
-  stroke-dasharray:44 42;
 }
 .road-trail{
   fill:none;stroke:rgba(201,164,92,.85);stroke-width:7;
@@ -1907,20 +1883,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       <div class="final-art">
         <img src="../assets/img-7b65cbc1b837.webp" alt="Do you have a map? Because I keep getting lost in your eyes. A winding road ending in a burgundy heart." loading="lazy" decoding="async">
         <svg class="road-svg" viewBox="0 0 1000 1778" aria-hidden="true">
-          <defs>
-            <!-- turns the artwork's flat grey paper into the page cream -->
-            <filter id="artPaper" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-              <feColorMatrix type="matrix" values="1.09 0 0 0 0  0 1.09 0 0 0  0 0 1.09 0 0  0 0 0 1 0" result="lift"/>
-              <feFlood flood-color="#f6efe0" result="cream"/>
-              <feBlend in="lift" in2="cream" mode="darken"/>
-            </filter>
-          </defs>
-          <!-- his road leaves the frame at the bottom left while his heart
-               sits to the right of it; this short last stretch carries the
-               road on to the heart, in the same road, so the way ends there -->
-          <path class="road-join-casing" d="M170 1792 C 236 1752 350 1702 452 1714"/>
-          <path class="road-join" d="M170 1792 C 236 1752 350 1702 452 1714"/>
-          <path class="road-join-dash" d="M170 1792 C 236 1752 350 1702 452 1714"/>
           <path class="road-trail" id="roadTrail" d=""/>
           <circle class="road-dot" id="roadDot" r="20" cx="-60" cy="-60"/>
         </svg>
@@ -2363,7 +2325,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     var len=trail.getTotalLength();
     trail.style.strokeDasharray=len;
     trail.style.strokeDashoffset=len;
-    var TRAVEL=3500, HOLD=3400, FADE=1400, CYCLE=TRAVEL+HOLD+FADE;
+    var TRAVEL=8200, HOLD=3400, FADE=1400, CYCLE=TRAVEL+HOLD+FADE;
     var running=false, startAt=0, rafId=null;
     function frame(now){
       if(!running) return;
