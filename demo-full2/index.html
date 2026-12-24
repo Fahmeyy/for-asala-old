@@ -1306,7 +1306,13 @@ button{min-height:2rem;font:inherit}
   touch-action:none;overscroll-behavior:none;
 }
 #nyGate.in{opacity:1;pointer-events:auto}
-#nyGate.gone{opacity:0;pointer-events:none}
+#nyGate.gone{pointer-events:none}
+/* the gate owns the screen while it is up: the page behind it is not
+   painted at all, and the handover happens in a single frame, so two
+   pages can never be visible at once — not even for a frame */
+html.ny-lock main{visibility:hidden}
+#nyGate .ny-stage,#nyGate .ny-stars,#nyGate #nyFrame{transition:opacity .42s ease}
+#nyGate.gone .ny-stage,#nyGate.gone .ny-stars,#nyGate.gone #nyFrame{opacity:0}
 /* the envelope page's gold frame, taken from its artwork pixel for pixel,
    sitting on the zero screen at the same box, inset and scale */
 #nyFrame{
@@ -1576,6 +1582,17 @@ button{min-height:2rem;font:inherit}
 }
 
 </style>
+<script>/* the zero screen owns the whole screen from the very first paint:
+   the page underneath is not painted until the gate hands over. */
+(function(){try{
+  var q=new URLSearchParams(location.search).get("demo");
+  if(q==="question"||q==="finale") return;
+  document.documentElement.classList.add("ny-lock");
+  setTimeout(function(){
+    var g=document.getElementById("nyGate");
+    if(!g||!g.classList.contains("in")) document.documentElement.classList.remove("ny-lock");
+  },6000);
+}catch(e){}})();</script>
 </head>
 <body class="locked">
 
@@ -2948,7 +2965,12 @@ button{min-height:2rem;font:inherit}
   function nyOpen(){
     if(!nyGate) return;
     nyGate.classList.add("gone");
-    setTimeout(function(){ nyGate.style.display="none"; },950);
+    /* hand over in one frame: the gate's contents fade, then the gate is
+       gone and the page behind it appears - never the two at once */
+    setTimeout(function(){
+      nyGate.style.display="none";
+      document.documentElement.classList.remove("ny-lock");
+    },430);
     /* the old "tap to begin" teaser is NOT part of this flow: it is taken
        out of the page here, before the gate has faded, so it can never be
        seen behind the gate or during the transition — not for a frame.
@@ -3075,9 +3097,10 @@ button{min-height:2rem;font:inherit}
   try{ nyFlag=new URLSearchParams(window.location.search).get("demo"); }catch(err){}
   (function nyInit(){
     if(!nyGate) return;
-    if(nyFlag==="question"){ nyGate.style.display="none"; showQuestion(); return; }
+    if(nyFlag==="question"){ nyGate.style.display="none"; document.documentElement.classList.remove("ny-lock"); showQuestion(); return; }
     if(nyFlag==="finale"){
       nyGate.style.display="none";
+      document.documentElement.classList.remove("ny-lock");
       try{ document.getElementById("finale").scrollIntoView({behavior:"auto"}); }catch(err){}
       startNotes(); return;
     }
@@ -3151,8 +3174,10 @@ button{min-height:2rem;font:inherit}
     /* 4. the whole journey, re-armed from the teaser */
     returnToTeaser();
 
-    /* 5. the very start: the countdown gate on top */
+    /* 5. the very start: the countdown gate on top, over a page that is
+       not painted until the gate hands over */
     if(nyGate){
+      document.documentElement.classList.add("ny-lock");
       nyGate.style.display="";
       nyGate.classList.remove("gone");
       nyGate.classList.add("in");
