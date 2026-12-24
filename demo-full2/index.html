@@ -502,6 +502,15 @@ button{min-height:2rem;font:inherit}
   font-style:italic;text-align:center;color:#5a3428;white-space:nowrap;
   font-size:clamp(10px,3vw,16px);line-height:1.2;padding:6.5% 0 7.5%;
 }
+/* the caption is written on under its photo, one letter at a time. Every
+   letter is in the line from the start and only its opacity changes, so the
+   caption's space is reserved before the first letter lands and nothing on
+   the page moves while it types. */
+.polaroid-card figcaption .cap-ch{opacity:0;transition:opacity .16s linear}
+.polaroid-card figcaption .cap-ch.on{opacity:1}
+@media (prefers-reduced-motion: reduce){
+  .polaroid-card figcaption .cap-ch{opacity:1;transition:none}
+}
 .pol-heart{
   position:absolute;z-index:5;color:#a51f35;line-height:1;pointer-events:none;
   text-shadow:0 3px 10px rgba(90,10,24,.25);
@@ -2049,6 +2058,55 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     var finFallback=document.getElementById("finale");
     if(finFallback) finFallback.classList.add("play");
   }
+
+  /* page 4: each caption is written on under its photo once the photo has
+     finished dropping in. The letters all sit in the line from the start, so
+     the caption's final space is reserved and the page never shifts. */
+  (function(){
+    var polPage=document.getElementById("page4");
+    if(!polPage) return;
+    var polReduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var polCaps=[].slice.call(polPage.querySelectorAll(".polaroid-card figcaption"));
+    var polItems=polCaps.map(function(cap){
+      var txt=cap.textContent, chars=[], frag=document.createDocumentFragment();
+      for(var i=0;i<txt.length;i++){
+        var ch=txt.charAt(i);
+        if(ch===" "){ frag.appendChild(document.createTextNode(" ")); continue; }
+        var sp=document.createElement("span");
+        sp.className="cap-ch"; sp.textContent=ch;
+        frag.appendChild(sp); chars.push(sp);
+      }
+      cap.textContent=""; cap.appendChild(frag);
+      var pol=cap.closest(".polaroid");
+      var d=pol?parseFloat(getComputedStyle(pol).getPropertyValue("--d"))||0:0;
+      return {chars:chars, delay:d*1000+1250, timers:[]};
+    });
+    function clearItem(it){ it.timers.forEach(clearTimeout); it.timers.length=0; }
+    function resetItem(it){ clearItem(it); it.chars.forEach(function(c){ c.classList.remove("on"); }); }
+    function typeItem(it){
+      if(polReduce){ it.chars.forEach(function(c){ c.classList.add("on"); }); return; }
+      var i=0;
+      (function step(){
+        if(i>=it.chars.length) return;
+        it.chars[i++].classList.add("on");
+        it.timers.push(setTimeout(step,40));
+      })();
+    }
+    function armCaps(){
+      polItems.forEach(function(it){
+        resetItem(it);
+        if(polReduce){ typeItem(it); return; }
+        it.timers.push(setTimeout(function(){ typeItem(it); }, it.delay));
+      });
+    }
+    var polOn=polPage.classList.contains("in");
+    if(polOn) armCaps();
+    new MutationObserver(function(){
+      var now=polPage.classList.contains("in");
+      if(now&&!polOn){ polOn=true; armCaps(); }
+      else if(!now&&polOn){ polOn=false; polItems.forEach(resetItem); }
+    }).observe(polPage,{attributes:true,attributeFilter:["class"]});
+  })();
 
   /* page 6: count the years 1 to 9 once, with hysteresis so slow
      scrolling near the page edge can never make it flicker 9-1-9.
