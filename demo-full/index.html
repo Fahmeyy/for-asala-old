@@ -1528,15 +1528,8 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
 .ny-open:focus-visible{outline:2px solid var(--gold-light);outline-offset:4px}
 #nyMoment .ny-stage{animation:nyRise 1.1s cubic-bezier(.2,.9,.25,1) both}
 @keyframes nyRise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-/* ===== TRIAL BUILD — the mock voice note + mock video note, and the
-   circle that grows out of the gold star / wax-seal motif. ===== */
-#noteOverlay .demo-badge{
-  position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 16px);
-  margin:0;text-align:center;font-family:"Amiri",serif;
-  font-size:13px;letter-spacing:.02em;color:rgba(240,222,186,.7);
-  opacity:0;transition:opacity .7s ease .4s;pointer-events:none;z-index:4;
-}
-#noteOverlay.in .demo-badge{opacity:1}
+/* ===== his voice note + his video note, and the circle that grows
+   out of the gold star / wax-seal motif. ===== */
 .seal-burst{
   position:absolute;left:50%;top:50%;z-index:1;
   width:min(74vw,330px);aspect-ratio:1;transform:translate(-50%,-50%) scale(.1);
@@ -1925,7 +1918,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
      VOICE_NOTE_SRC / VIDEO_NOTE_SRC — swap those two lines when his
      real recording and video note arrive). -->
 <div id="noteOverlay" aria-hidden="true">
-  <p class="demo-badge">نسخة تجريبية &middot; الصوت والفيديو مؤقتين</p>
   <div class="seal-burst" aria-hidden="true">
     <svg viewBox="0 0 100 100"><path d="M50 2 L60 40 L98 50 L60 60 L50 98 L40 60 L2 50 L40 40 Z"/></svg>
   </div>
