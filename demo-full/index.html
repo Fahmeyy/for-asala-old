@@ -2861,13 +2861,12 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   videoNote.addEventListener("playing",function(){
     notePlayBtn.classList.remove("show");
   });
+  /* The video follows the voice at the voice's own real end, whatever length
+     his recording turns out to be: 'ended' is the handover, so a five-second
+     note and a hundred-second one both play to their very last moment and
+     nothing has to be edited when the real file arrives. The watchdog below
+     only covers a note that never starts or genuinely freezes. */
   voiceNote.addEventListener("ended",showVideoNote);
-  /* the circle appears exactly on "بصيلي هنا" (22.66s into the mock note) */
-  var VOICE_VIDEO_AT=22.66;
-  voiceNote.addEventListener("timeupdate",function(){
-    if(!noteActive||noteStage!=="voice") return;
-    if(voiceNote.currentTime>=VOICE_VIDEO_AT) showVideoNote();
-  });
   /* the fade starts with the first word */
   voiceNote.addEventListener("playing",fadeSongOut);
   voiceNote.addEventListener("error",function(){
@@ -2931,23 +2930,27 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       /* playback refused despite the tap: move on to the video note */
       noteLater(showVideoNote,600);
     });
-    /* no dead end on any phone: if the voice file never actually
-       starts (autoplay refused, a stalled download, a media error
-       the browser never reports), the journey still moves on — the
-       first check lands at 3s. While the voice genuinely plays the
-       check re-arms every 3s and lets it run to its own end, and a
-       voice that freezes mid-way (no 'ended', no 'error', no
-       progress) is moved on after three still checks. */
-    var voiceLastCt=-1, voiceStuck=0;
+    /* No dead end on any phone, and no clipped recording either: the note
+       runs to its own end. The journey moves on early only when the file
+       never actually started (autoplay refused, a dead download, a media
+       error the browser never reports), or when it plainly has the data and
+       its clock has stopped moving. Buffering is never mistaken for a
+       freeze, and the last-resort ceiling is tied to the file's own length,
+       so length never has to be known or edited in advance. */
+    var voiceLastCt=-1, voiceStuck=0, voiceStart=Date.now();
     noteLater(function voiceCheck(){
       if(!noteActive||noteStage!=="voice") return;
       var d=(voiceNote.duration>0&&isFinite(voiceNote.duration))?voiceNote.duration:0,
           ct=voiceNote.currentTime;
-      if(voiceNote.paused||ct<0.25){ showVideoNote(); return; } /* never started */
-      if(d&&ct>=d-0.35){ showVideoNote(); return; }             /* at its end */
-      if(ct-voiceLastCt<0.15){ voiceStuck++; if(voiceStuck>=3){ showVideoNote(); return; } }
-      else voiceStuck=0;
+      if(voiceNote.paused&&ct<0.25){ showVideoNote(); return; }  /* never started */
+      if(d&&ct>=d-0.35){ showVideoNote(); return; }              /* at its own end */
+      if(voiceNote.readyState>=3&&ct-voiceLastCt<0.15){
+        voiceStuck++;
+        if(voiceStuck>=3){ showVideoNote(); return; }            /* really frozen */
+      } else voiceStuck=0;
       voiceLastCt=ct;
+      var ceiling=d?d*1000*1.5+20000:600000;
+      if(Date.now()-voiceStart>ceiling){ showVideoNote(); return; }
       noteLater(voiceCheck,3000);
     },3000);
   }
