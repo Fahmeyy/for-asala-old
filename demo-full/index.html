@@ -1293,6 +1293,20 @@ button{min-height:2rem;font:inherit}
   will-change:transform,opacity;
 }
 #noteOverlay.video-on .note-circle-wrap{opacity:1;transform:scale(1);pointer-events:auto}
+/* his real video is portrait (592x1280), so on video-on the circle opens
+   out to the full height of the screen: the whole frame shows, nothing is
+   cropped and there are no bars. The scrim under the closing line keeps it
+   readable over the picture. */
+#noteOverlay.video-on{padding-bottom:0}
+#noteOverlay.video-on .note-circle-wrap{flex:none;width:auto;height:100%;aspect-ratio:592/1280}
+#noteOverlay.video-on .note-circle{border:0;border-radius:0}
+#noteOverlay.video-on .note-circle video{border-radius:0}
+#noteOverlay.video-on .note-ring{opacity:0}
+#noteOverlay.video-on::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:3;pointer-events:none;
+  background:linear-gradient(to top,rgba(24,3,9,.92) 0%,rgba(24,3,9,.72) 30%,rgba(24,3,9,.34) 60%,rgba(24,3,9,0) 100%);
+}
+#noteOverlay.video-on .note-line{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:4}
 #noteOverlay.leaving .note-circle-wrap{
   opacity:0;transform:scale(.82);
   transition:opacity .6s ease,transform .6s ease;
@@ -2735,7 +2749,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
      Placeholders for now: a 15s tone and a 2s video from his photo. */
   /* his own recording, stored beside this page: 85.75s, mono, untouched */
   var VOICE_NOTE_SRC="voice-note.mp3";
-  var VIDEO_NOTE_SRC="../demo-finale/video-note.mp4";
+  var VIDEO_NOTE_SRC="video-note.mp4";
   var noteOverlay=document.getElementById("noteOverlay"),
       voiceNote=document.getElementById("voiceNote"),
       videoNote=document.getElementById("videoNote"),
