@@ -1263,6 +1263,11 @@ button{min-height:2rem;font:inherit}
   transition:opacity .55s ease,transform .55s ease;pointer-events:none;
 }
 #noteOverlay.video-on .note-listen{opacity:0;transform:translateY(calc(-50% - 18px))}
+/* while his voice note plays, the star is driven by the note's own
+   samples; the CSS pulse steps aside so nothing fights the movement,
+   and when the note stops the star comes to rest and stays still */
+#noteOverlay.voice-live .note-star svg{animation:none;will-change:transform,opacity,filter}
+#noteOverlay.voice-done .note-star svg{animation:none}
 .note-star{
   width:clamp(96px,28vw,132px);aspect-ratio:1;border-radius:50%;
   border:2px solid rgba(201,164,92,.85);
@@ -2792,6 +2797,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     noteActive=false; noteStage="";
     noteTimers.forEach(clearTimeout); noteTimers=[];
     if(noteRaf) cancelAnimationFrame(noteRaf);
+    starStop();
     try{ voiceNote.pause(); }catch(err){}
     try{ videoNote.pause(); }catch(err){}
     noteOverlay.classList.add("leaving");
@@ -2860,10 +2866,11 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
      note and a hundred-second one both play to their very last moment and
      nothing has to be edited when the real file arrives. The watchdog below
      only covers a note that never starts or genuinely freezes. */
-  voiceNote.addEventListener("ended",showVideoNote);
+  voiceNote.addEventListener("ended",function(){ starStop(); showVideoNote(); });
   /* the fade starts with the first word */
   voiceNote.addEventListener("playing",fadeSongOut);
   voiceNote.addEventListener("error",function(){
+    starStop();
     if(noteActive&&noteStage==="voice") showVideoNote();
   });
   videoNote.addEventListener("ended",function(){
@@ -2889,6 +2896,92 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       notePlayBtn.classList.add("show");
     }
   });
+  /* ---- the star follows his real voice -------------------------
+     An analyser on the note's own audio feeds a smoothed level that
+     scales the star and its glow, so the screen breathes with him.
+     Nothing here is timed or random. If the browser cannot hand us
+     the samples (no Web Audio, an audio graph it refuses to run),
+     the code backs out and the star stays exactly as it was. */
+  var starGraph=null, starLive=false, starRaf=null, starSvg=null, starOff=false;
+  function starRest(){
+    if(!starSvg) return;
+    starSvg.style.transform="";
+    starSvg.style.opacity="";
+    starSvg.style.filter="";
+  }
+  function starReset(){
+    starLive=false;
+    if(starRaf){ cancelAnimationFrame(starRaf); starRaf=null; }
+    noteOverlay.classList.remove("voice-live","voice-done");
+    starRest();
+  }
+  function starStop(){
+    var was=starLive;
+    starLive=false;
+    if(starRaf){ cancelAnimationFrame(starRaf); starRaf=null; }
+    noteOverlay.classList.remove("voice-live");
+    if(was){ starRest(); noteOverlay.classList.add("voice-done"); }
+  }
+  function runStarLoop(){
+    if(starLive||!starGraph) return;
+    starLive=true;
+    noteOverlay.classList.remove("voice-done");
+    noteOverlay.classList.add("voice-live");
+    var level=0;
+    (function loop(){
+      if(!starLive) return;
+      var an=starGraph.an, data=starGraph.data, i, v, sum=0, peak=0;
+      an.getByteTimeDomainData(data);
+      for(i=0;i<data.length;i++){
+        v=(data[i]-128)/128;
+        sum+=v*v;
+        if(v<0) v=-v;
+        if(v>peak) peak=v;
+      }
+      var rms=Math.sqrt(sum/data.length);
+      /* his voice, measured: quiet speech sits near .05-.10 and a loud
+         word near .25, so this curve keeps the middle of his sentence
+         well short of the ceiling and only a real push reaches it */
+      var k=Math.min(1,rms*3.6+peak*0.35);
+      level = k>level ? level+(k-level)*0.35 : level+(k-level)*0.06;
+      if(level<0.004) level=0;
+      if(starSvg){
+        starSvg.style.transform="scale("+(1+0.05*level).toFixed(4)+")";
+        starSvg.style.opacity=(0.85+0.15*level).toFixed(3);
+        starSvg.style.filter="drop-shadow(0 0 "+(11+12*level).toFixed(1)+"px rgba(233,210,156,"+(0.62+0.28*level).toFixed(2)+"))";
+      }
+      starRaf=requestAnimationFrame(loop);
+    })();
+  }
+  function starFollow(){
+    if(starLive||starOff) return;
+    try{
+      if(!starSvg) starSvg=document.querySelector("#noteOverlay .note-star svg");
+      if(!starGraph){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC){ starOff=true; return; }
+        var ctx=new AC();
+        var go=ctx.resume?ctx.resume():null;
+        Promise.resolve(go).then(function(){
+          if(ctx.state!=="running"){ starOff=true; try{ ctx.close(); }catch(err){} return; }
+          try{
+            var src=ctx.createMediaElementSource(voiceNote);
+            var an=ctx.createAnalyser();
+            an.fftSize=512;
+            an.smoothingTimeConstant=0.72;
+            src.connect(an);
+            an.connect(ctx.destination);
+            starGraph={ctx:ctx,an:an,data:new Uint8Array(an.fftSize)};
+          }catch(err){ starOff=true; try{ ctx.close(); }catch(e2){} return; }
+          runStarLoop();
+        }).catch(function(){ starOff=true; try{ ctx.close(); }catch(err){} });
+        return;
+      }
+      if(starGraph.ctx.state==="suspended") starGraph.ctx.resume();
+      runStarLoop();
+    }catch(err){ starOff=true; }
+  }
+
   function startNotes(){
     if(noteActive) return;
     noteActive=true; noteStage="voice";
@@ -2919,6 +3012,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     void noteOverlay.offsetWidth;
     noteOverlay.classList.add("in"); /* finale dims, star + "listen..." */
     noteLater(fadeSongOut,350); /* fallback if "playing" never fires */
+    starFollow();
     var p=voiceNote.play();
     if(p&&p.catch) p.catch(function(){
       /* playback refused despite the tap: move on to the video note */
@@ -3263,6 +3357,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     try{ voiceNote.currentTime=0; }catch(err){}
     try{ videoNote.currentTime=0; }catch(err){}
     userPausedVideo=false;
+    starReset();
     noteOverlay.classList.remove("show","in","video-on","leaving");
     noteOverlay.setAttribute("aria-hidden","true");
     notePlayBtn.classList.remove("show");
