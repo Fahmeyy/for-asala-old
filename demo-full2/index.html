@@ -1377,10 +1377,13 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   #nyFrame{background-image:none}
 }
 /* The countdown screen carries no frame at all: the gold border comes off
-   that page only. Nothing is resized or moved — the frame is a fixed layer
-   of its own, so the words, the stars and the counter stay exactly where
-   they are. The new-year moment keeps its frame as it was. */
-#nyGate.counting #nyFrame{background-image:none}
+   that page only, in every state and every frame — the first load, the way
+   back from the question, a restart from "من الأول", and any moment in
+   between. The frame is keyed to the new-year moment alone, which is the
+   one screen that keeps it. Nothing is resized or moved — the frame is a
+   fixed layer of its own, so the words, the stars and the counter stay
+   exactly where they are. */
+#nyGate:not(.moment) #nyFrame{background-image:none}
 .ny-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
 .ny-stars span{position:absolute;color:var(--gold-light);opacity:0;animation:nyTwinkle 2.8s ease-in-out infinite}
 @keyframes nyTwinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:.95;transform:scale(1.18)}}
@@ -3021,6 +3024,8 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   function nyShowMoment(){
     if(nyMomentShown) return;
     nyMomentShown=true;
+    /* the one screen that keeps the gold frame */
+    if(nyGate) nyGate.classList.add("moment");
     if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
     if(nyCount) nyCount.hidden=true;
     if(nyMoment) nyMoment.hidden=false;
@@ -3052,6 +3057,8 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   function nyTick(){
     var left=NY_TARGET-Date.now();
     if(left<=0){ nyShowMoment(); return; }
+    /* counting: the gold frame can never be on screen here */
+    if(nyGate) nyGate.classList.remove("moment");
     var t=Math.floor(left/1000);
     if(nyNums.d) nyNums.d.textContent=nyPad(Math.floor(t/86400));
     if(nyNums.h) nyNums.h.textContent=nyPad(Math.floor(t%86400/3600));
@@ -3284,6 +3291,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       nyGate.style.display="";
       nyGate.classList.remove("gone");
       nyGate.classList.add("in");
+      nyGate.classList.remove("moment");
       nyMomentShown=false;
       if(nyMoment) nyMoment.hidden=true;
       if(nyCount) nyCount.hidden=false;
