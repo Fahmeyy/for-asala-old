@@ -1367,6 +1367,11 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
 @media (min-width:950px) and (orientation:landscape){
   #nyFrame{background-image:none}
 }
+/* The countdown screen carries no frame at all: the gold border comes off
+   that page only. Nothing is resized or moved — the frame is a fixed layer
+   of its own, so the words, the stars and the counter stay exactly where
+   they are. The new-year moment keeps its frame as it was. */
+#nyGate.counting #nyFrame{background-image:none}
 .ny-stars{position:absolute;inset:0;z-index:1;pointer-events:none}
 .ny-stars span{position:absolute;color:var(--gold-light);opacity:0;animation:nyTwinkle 2.8s ease-in-out infinite}
 @keyframes nyTwinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:.95;transform:scale(1.18)}}
@@ -3025,6 +3030,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     if(nyTimer){ clearInterval(nyTimer); nyTimer=null; }
     if(nyCount) nyCount.hidden=true;
     if(nyMoment) nyMoment.hidden=false;
+    if(nyGate) nyGate.classList.remove("counting");
     /* the moment gets the calm field of small stars around the words */
     nySetStars(false);
   }
@@ -3221,6 +3227,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     nyGateFlow=true;
     teaser.style.display="none"; teaserSealed=true;
     nyGate.classList.add("in");
+    nyGate.classList.add("counting");
     nySetStars(true);
     nyTick();
     nyTimer=setInterval(nyTick,250);
