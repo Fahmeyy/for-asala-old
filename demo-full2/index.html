@@ -1302,11 +1302,6 @@ button{min-height:2rem;font:inherit}
 #noteOverlay.video-on .note-circle{border:0;border-radius:0}
 #noteOverlay.video-on .note-circle video{border-radius:0}
 #noteOverlay.video-on .note-ring{opacity:0}
-#noteOverlay.video-on::after{
-  content:"";position:absolute;left:0;right:0;bottom:0;height:34%;z-index:3;pointer-events:none;
-  background:linear-gradient(to top,rgba(24,3,9,.92) 0%,rgba(24,3,9,.72) 30%,rgba(24,3,9,.34) 60%,rgba(24,3,9,0) 100%);
-}
-#noteOverlay.video-on .note-line{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 64px);z-index:4}
 #noteOverlay.leaving .note-circle-wrap{
   opacity:0;transform:scale(.82);
   transition:opacity .6s ease,transform .6s ease;
@@ -1562,16 +1557,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   transition:opacity .5s ease,transform 1s cubic-bezier(.2,.95,.2,1);
 }
 #noteOverlay.video-on .note-circle-wrap{transform:scale(1) rotate(0deg)}
-.note-line{
-  position:absolute;left:0;right:0;z-index:2;margin:0;padding:0 26px;
-  top:calc(50% + min(37vw,165px) + 24px);
-  text-align:center;font-family:"Noto Sans Arabic","Amiri",serif;direction:rtl;
-  font-size:clamp(16px,4.4vw,21px);line-height:1.75;color:var(--cream);
-  text-shadow:0 2px 14px rgba(0,0,0,.75);
-  opacity:0;transform:translateY(10px);pointer-events:none;
-  transition:opacity .9s ease .3s,transform .9s ease .3s;
-}
-#noteOverlay.video-on .note-line{opacity:.92;transform:none}
 
 /* the last question */
 #qGate{
@@ -1953,7 +1938,6 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       </button>
     </div>
   </div>
-  <p class="note-line">كل سنة وانتي معايا يا أصالة، ودي أول سنة من عمرنا كله.</p>
   <audio id="voiceNote" preload="none"></audio>
 </div>
 
