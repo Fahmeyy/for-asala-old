@@ -3056,10 +3056,10 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
   document.getElementById("againBtn").addEventListener("click",startNotes);
 
   /* ===== DEMO 2027 =================================================
-     1) a real countdown to 2027-01-01 00:00:00 Cairo (UTC+2)
+     1) a real countdown to 2026-12-31 23:59:59 Cairo (UTC+2)
      2) fireworks + the new-year moment, then the envelope as it is
      3) after the finale, the last question. Nothing else changes. */
-  var NY_TARGET=Date.UTC(2026,11,31,22,0,0);
+  var NY_TARGET=Date.UTC(2026,11,31,21,59,59);
   var nyGate=document.getElementById("nyGate"),
       nyCount=document.getElementById("nyCount"),
       nyMoment=document.getElementById("nyMoment"),
