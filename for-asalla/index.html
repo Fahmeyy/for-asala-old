@@ -1643,9 +1643,10 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
    the page underneath is not painted until the gate hands over. */
 (function(){try{
   var q=new URLSearchParams(location.search).get("demo");
-  /* the link opens on the envelope: only the countdown entry (?demo=count)
-     and the moment entry (?demo=zero) lock the page until the gate hands over */
-  if(q!=="count"&&q!=="zero") return;
+  /* the link opens on the countdown gate, so the page underneath is locked
+     from the very first paint until the gate hands over. The question and
+     finale entries skip the gate, so they are not locked. */
+  if(q==="question"||q==="finale") return;
   document.documentElement.classList.add("ny-lock");
   setTimeout(function(){
     var g=document.getElementById("nyGate");
@@ -3344,16 +3345,8 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       try{ document.getElementById("finale").scrollIntoView({behavior:"auto"}); }catch(err){}
       startNotes(); return;
     }
-    /* the sent link starts on the envelope, not on the counter: hand straight
-       over the way the gate would. The counter itself is still there at
-       ?demo=count, and the new-year moment at ?demo=zero. */
-    if(nyFlag!=="count"&&nyFlag!=="zero"){
-      nyGate.classList.add("gone");
-      nyGate.style.display="none";
-      document.documentElement.classList.remove("ny-lock");
-      nyOpen();
-      return;
-    }
+    /* the sent link starts on the countdown gate, as designed. ?demo=count
+       is the same counter, and ?demo=zero jumps to the new-year moment. */
     var left=NY_TARGET-Date.now();
     /* after midnight — or a clock we cannot trust (far behind):
        no counter at all, straight to the new-year moment */
