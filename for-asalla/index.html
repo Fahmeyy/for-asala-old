@@ -66,7 +66,7 @@ button{min-height:2rem;font:inherit}
   position:relative;height:calc(min(100vw,560px)*1.7778);
   width:min(100vw,560px);margin:0 auto;overflow:hidden;
   background:var(--burgundy);
-  transform-origin:left center;will-change:transform;
+  transform-origin:left top;will-change:transform;
 }
 #page1{height:100svh;min-height:100svh}
 .scene:not(.letter-scene){
@@ -1073,7 +1073,7 @@ button{min-height:2rem;font:inherit}
    screen — artwork, heart and closing lines all visible at once,
    nothing clipped below the fold. Type scales with the shrunken
    scene (svh) instead of the wide viewport (vw). */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape) and (max-height:520px) and (max-width:960px){
   #page10{width:calc(100svh*.5625);height:100svh;min-height:100svh}
   .final-title{font-size:3.75svh}
   .final-sub{font-size:2.5svh}
@@ -2242,7 +2242,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
       p=Math.max(0,Math.min(1,p));
       var eased=1-Math.pow(1-p,2);
       scene.style.setProperty("--flip",(-14*(1-eased)).toFixed(2)+"deg");
-      scene.style.setProperty("--flip-lift",((1-eased)*14).toFixed(1)+"px");
+      scene.style.setProperty("--flip-lift","0px");
       scene.style.setProperty("--flip-scale",(0.92+0.08*eased).toFixed(4));
       scene.style.setProperty("--shade",(0.38*(1-eased)).toFixed(3));
     });
@@ -3227,14 +3227,41 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     kickText:qKick?qKick.textContent:""
   };
 
+  /* "هفكر" sits exactly one gap under "أكيد", measured from the button
+     itself instead of a fixed 64% of the screen: on a short or wide
+     window the two used to land on top of each other. */
+  function qPlaceNo(){
+    if(!qNo||!qYes||!qStage) return;
+    var halfH=qNo.offsetHeight/2;
+    var top=qYes.offsetTop+qYes.offsetHeight+16+halfH;
+    var maxTop=qStage.clientHeight-10-halfH;
+    if(top>maxTop) top=maxTop;
+    var minTop=qYes.offsetTop+qYes.offsetHeight+6+halfH;
+    if(top<minTop) top=minTop;
+    qNo.style.left="50%";
+    qNo.style.top=top+"px";
+  }
   function showQuestion(){
     if(!qGate||qDone) return;
     document.body.classList.add("locked");
     qGate.classList.add("show");
     qGate.setAttribute("aria-hidden","false");
+    qPlaceNo();
+    /* the Arabic face can land after this first measurement, which used
+       to leave the two buttons a few pixels apart: measure again once
+       the fonts are in, and once more a moment later as a fallback */
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){
+      if(qGate&&qGate.classList.contains("show")&&!qResigned&&!qDodges) qPlaceNo();
+    });
+    setTimeout(function(){
+      if(qGate&&qGate.classList.contains("show")&&!qResigned&&!qDodges) qPlaceNo();
+    },450);
     void qGate.offsetWidth;
     qGate.classList.add("in");
   }
+  window.addEventListener("resize",function(){
+    if(qGate&&qGate.classList.contains("show")&&!qResigned&&!qDodges) qPlaceNo();
+  },{passive:true});
 
   function qResign(){
     if(qResigned) return;
@@ -3364,7 +3391,7 @@ html.ny-lock #nyGate.in:not(.gone) #nyFrame{opacity:1}
     if(qLine){ qLine.className=qOrig.lineCls; qLine.innerHTML=qOrig.lineHTML; qLine.style.cssText=""; }
     if(qKick) qKick.textContent=qOrig.kickText;
     if(qYes){ qYes.style.cssText=qOrig.yesCss; qYes.style.display=""; }
-    if(qNo){ qNo.style.cssText=qOrig.noCss; qNo.style.display=""; qNo.style.opacity=""; qNo.style.pointerEvents=""; }
+    if(qNo){ qNo.style.cssText=qOrig.noCss; qNo.style.display=""; qNo.style.opacity=""; qNo.style.pointerEvents=""; qPlaceNo(); }
     if(qHint){ qHint.className=qOrig.hintCls; qHint.textContent=qOrig.hintText; }
     if(qGate){ qGate.classList.remove("in","show"); qGate.setAttribute("aria-hidden","true"); }
 
